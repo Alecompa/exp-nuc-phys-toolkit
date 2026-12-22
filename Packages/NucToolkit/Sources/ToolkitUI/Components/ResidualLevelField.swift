@@ -1,12 +1,14 @@
 import NucPhysKit
 import SwiftUI
 
-/// ENSDF level scheme of a nuclide: the cached copy, else a download when online data are allowed.
+/// ENSDF level scheme of a nuclide: the cached copy, downloaded again when it is missing or older than the client's
+/// maximum age and online data are allowed (offline, the old copy).
 enum LevelSchemeLoader {
-    static func load(_ nuclide: Nuclide) async -> LevelScheme? {
-        if let cached = await LiveChartClient.shared.cached(z: nuclide.z, a: nuclide.a) { return cached }
-        guard UserDefaults.standard.object(forKey: "livechart.autoload") as? Bool ?? true else { return nil }
-        return try? await LiveChartClient.shared.levelScheme(z: nuclide.z, a: nuclide.a)
+    static var isOnlineAllowed: Bool { UserDefaults.standard.object(forKey: "livechart.autoload") as? Bool ?? true }
+
+    static func load(_ nuclide: Nuclide, client: LiveChartClient = .shared, online: Bool = isOnlineAllowed) async -> LevelScheme? {
+        guard online else { return await client.cached(z: nuclide.z, a: nuclide.a) }
+        return try? await client.levelScheme(z: nuclide.z, a: nuclide.a)
     }
 }
 

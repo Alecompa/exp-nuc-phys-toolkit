@@ -62,12 +62,7 @@ struct NumberField: View {
     var body: some View {
         LabeledContent(title) {
             HStack(spacing: 6) {
-                TextField(title, value: Binding(get: { value }, set: { value = min(max($0, range.lowerBound), range.upperBound) }),
-                          format: .number.precision(.significantDigits(1...7)).grouping(.never), prompt: Text(""))
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
-                    .decimalKeyboard()
-                    .rowField()
+                NumericTextField(title: title, value: $value, range: range)
                 if let unit { Text(unit).foregroundStyle(.secondary) }
             }
         }
@@ -85,14 +80,10 @@ struct ThicknessField: View {
     var body: some View {
         LabeledContent(title) {
             HStack(spacing: 6) {
-                TextField(title, value: Binding(
+                NumericTextField(title: title, value: Binding(
                     get: { unit.fromAngstrom(angstrom, target: target) },
                     set: { angstrom = max(1e-3, unit.toAngstrom($0, target: target)) }
-                ), format: .number.precision(.significantDigits(1...6)).grouping(.never), prompt: Text(""))
-                .multilineTextAlignment(.trailing)
-                .monospacedDigit()
-                .decimalKeyboard()
-                .rowField()
+                ), digits: 6)
                 Menu {
                     Picker("Unit", selection: $unit) {
                         ForEach(ThicknessUnit.allCases) { Text($0.rawValue).tag($0) }
@@ -111,15 +102,17 @@ struct ThicknessField: View {
     }
 }
 
-/// Edits the reaction's target material (used by Stopping Power and as the target layer of Energy Loss).
+/// Edits the target layer of the setup, material and thickness (setup bar, Stopping Power, Yield, Resonance Strength).
 struct TargetSheet: View {
     @Environment(Workbench.self) private var workbench
     let initial: StoppingTarget
 
     var body: some View {
-        TargetEditor(title: "Target", initial: initial, thickness: nil,
-                     reactionTarget: workbench.reactionTargetMaterial) { target, _ in
+        // With the thickness: the editor keeps it fixed in the user's unit when the material changes.
+        TargetEditor(title: "Target", initial: initial, thickness: workbench.layerThickness,
+                     reactionTarget: workbench.reactionTargetMaterial) { target, thickness in
             workbench.customTarget = target == workbench.reactionTargetMaterial ? nil : target
+            workbench.layerThickness = thickness
         }
     }
 }
@@ -141,7 +134,7 @@ struct TargetEditor: View {
     @State private var thickness: Double
     @State private var formulaText: String
     @State private var formulaError: String?
-    @State private var temperature: Double = 293.15
+    @State private var temperature: Double
     @State private var atomsPerMolecule: Double
     /// The composition changed but the density is still the previous material's.
     @State private var densityNeedsReview = false
@@ -157,7 +150,8 @@ struct TargetEditor: View {
         _draft = State(initialValue: initial)
         _thickness = State(initialValue: thickness ?? 0)
         _formulaText = State(initialValue: initial.formulaText())
-        _atomsPerMolecule = State(initialValue: GasTarget.defaultAtomsPerMolecule(initial))
+        _temperature = State(initialValue: initial.gasTemperature ?? GasTarget.defaultTemperature)
+        _atomsPerMolecule = State(initialValue: initial.atomsPerMolecule ?? GasTarget.defaultAtomsPerMolecule(initial))
     }
 
     var body: some View {
@@ -202,9 +196,8 @@ struct TargetEditor: View {
             .inlineTitle()
             .onChange(of: draft) { old, new in
                 // Keep the thickness fixed in the unit the user works in (e.g. µg/cm²) when the material changes.
-                let u = workbench.thicknessUnit
                 if showsThickness, old.density > 0, new.density > 0, old != new {
-                    thickness = u.toAngstrom(u.fromAngstrom(thickness, target: old), target: new)
+                    thickness = workbench.thicknessUnit.converted(thickness, from: old, to: new)
                 }
                 if old.density != new.density { densityNeedsReview = false }
             }
@@ -214,13 +207,15 @@ struct TargetEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done", role: .confirm) {
-                        onSave(draft, thickness)
+                        onSave(draft.with(gasTemperature: temperature, atomsPerMolecule: atomsPerMolecule), thickness)
                         dismiss()
                     }
                     .disabled(!isValid)
                 }
             }
         }
+        .environment(\.numberCommitDelay, .zero)
+        .setupSheetSize()
     }
 
     private var isValid: Bool {
@@ -382,7 +377,8 @@ struct TargetEditor: View {
         formulaText = t.formulaText()
         formulaError = nil
         densityNeedsReview = false
-        atomsPerMolecule = GasTarget.defaultAtomsPerMolecule(t)
+        temperature = t.gasTemperature ?? GasTarget.defaultTemperature
+        atomsPerMolecule = t.atomsPerMolecule ?? GasTarget.defaultAtomsPerMolecule(t)
     }
 
     private func parseFormula(_ text: String) {
@@ -390,6 +386,8 @@ struct TargetEditor: View {
         do {
             let f = try ChemicalFormula(text)
             let new = StoppingTarget.formula(f, density: draft.density, gas: draft.isGas)
+            // "Ti0" on the way to "Ti0.5": a target without atoms would turn the thickness into 0 or NaN.
+            guard !new.components.isEmpty else { formulaError = "Enter a count above 0."; return }
             formulaError = nil
             guard new.components != draft.components else { return }
             withAnimation(.smooth) {
@@ -409,6 +407,7 @@ struct TargetEditor: View {
             draft.name = draft.formulaLabel()
             formulaText = draft.formulaText()
             formulaError = nil
+            atomsPerMolecule = GasTarget.defaultAtomsPerMolecule(draft)
             densityNeedsReview = true
         }
     }
@@ -454,12 +453,7 @@ private struct ComponentRow: View {
                     .monospacedDigit()
             }
             Spacer(minLength: 8)
-            TextField("Stoichiometry", value: $stoichiometry,
-                      format: .number.precision(.significantDigits(1...6)).grouping(.never))
-                .multilineTextAlignment(.trailing)
-                .monospacedDigit()
-                .decimalKeyboard()
-                .frame(maxWidth: 90)
+            NumericTextField(title: "Stoichiometry", value: $stoichiometry, digits: 6, width: 80)
                 .accessibilityLabel("\(Elements.name(z: component.z) ?? "") stoichiometry")
         }
     }
@@ -514,7 +508,7 @@ struct MaterialLibrary: View {
                                     .foregroundStyle(Color.accent)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(Elements.name(z: e.z) ?? e.symbol).foregroundStyle(.primary)
-                                    Text("Z = \(e.z) · \(Fmt.significant(SRIMStopping.isNaturalGas(e.z) ? e.gasDensity : e.density)) g/cm³")
+                                    Text("Z = \(e.z) · \(Fmt.significant(StoppingTarget.element(e.z).density)) g/cm³")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .monospacedDigit()

@@ -102,7 +102,7 @@ public struct ChemicalFormula: Hashable, Sendable {
                     i += 1
                 case "[":
                     i += 1
-                    guard let a = number(), a == a.rounded(), a >= 1 else { throw ParseError.unexpected(peek ?? "[") }
+                    guard let a = number(), a == a.rounded(), a >= 1, a < 1000 else { throw ParseError.unexpected(peek ?? "[") }
                     let sym = try symbol()
                     guard peek == "]" else { throw ParseError.unbalancedParentheses }
                     i += 1

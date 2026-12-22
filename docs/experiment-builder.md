@@ -2,7 +2,7 @@
 
 ## Saved experiments and run records
 
-The **Experiments** tab saves a named copy of the shared setup: reaction, beam energy/current/charge
+The **Projects** tab saves, for each run, a named copy of the shared setup: reaction, beam energy/current/charge
 state, excitation, compound target, layer stack, isotope abundance, astrophysics models, detector
 resolution/efficiency and spectrum/foil inputs. Add a run number, target ID, observations, measured
 integrated charge (µC) and elapsed time (seconds). The record reports mean electrical current and

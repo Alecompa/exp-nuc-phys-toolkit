@@ -121,7 +121,11 @@ struct LevelSchemeSection: View {
             // Show cached data instantly; otherwise fetch unless automatic loading is off in Settings.
             if let c = await LiveChartClient.shared.cached(z: nuclide.z, a: nuclide.a) {
                 scheme = c
-            } else if UserDefaults.standard.object(forKey: "livechart.autoload") as? Bool ?? true {
+                // The client answers from the cache unless it is too old; the old copy stays on screen meanwhile.
+                if let fresh = await LevelSchemeLoader.load(nuclide), !Task.isCancelled, fresh.retrieved != c.retrieved {
+                    withAnimation(.smooth) { scheme = fresh }
+                }
+            } else if LevelSchemeLoader.isOnlineAllowed {
                 await load(force: false)
             }
         }
@@ -218,13 +222,13 @@ struct LevelSchemeDetailView: View {
     }
 
     private var filteredLevels: [Level] {
-        guard let e = Double(search) else { return scheme.levels }
+        guard let e = NumberEntry.parse(search) else { return scheme.levels }
         return scheme.levels.filter { abs($0.energy - e) < max(50, 0.02 * e) }
     }
 
     private var filteredGammas: [GammaTransition] {
         let all = scheme.gammas.sorted { $0.energy < $1.energy }
-        guard let e = Double(search) else { return all }
+        guard let e = NumberEntry.parse(search) else { return all }
         return all.filter { abs($0.energy - e) < max(20, 0.01 * e) }
     }
 

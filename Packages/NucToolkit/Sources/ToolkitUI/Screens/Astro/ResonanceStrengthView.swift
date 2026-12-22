@@ -3,7 +3,6 @@ import SwiftUI
 
 struct ResonanceStrengthView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var editingSetup = false
     @State private var editingTarget = false
 
     private enum Mode: String, CaseIterable, Identifiable {
@@ -30,16 +29,17 @@ struct ResonanceStrengthView: View {
             if let r = workbench.reaction, let c = workbench.entranceChannel {
                 content(r, c)
             } else {
-                NoChargedChannelView(symbol: "waveform.path.ecg", editingSetup: $editingSetup)
+                NoChargedChannelView(symbol: "waveform.path.ecg")
             }
         }
         .navigationTitle("Resonance Strength")
         .inlineTitle()
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
         .sheet(isPresented: $editingTarget) {
             if let t = workbench.stoppingTarget { TargetSheet(initial: t) }
         }
         .onAppear { if resonanceLab == 0 { resonanceLab = workbench.beamEnergy } }
+        // A resonance belongs to its reaction; the old one must not be added to the new reaction's rate.
+        .onChange(of: workbench.reaction) { resonanceLab = workbench.beamEnergy; strength = 0.01; yield = 1e-12 }
     }
 
     @ViewBuilder
@@ -57,7 +57,6 @@ struct ResonanceStrengthView: View {
         ToolList {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
-                    ReactionHeader(reaction: r) { editingSetup = true }
                     if mode == .toYield {
                         HeroNumber(value: y.map { Fmt.significant($0) } ?? "—", unit: "per ion",
                                    caption: "Maximum thick-target yield")
@@ -132,6 +131,7 @@ struct ResonanceStrengthView: View {
             } footer: { Group {
                 Text("Y_max = (λ²/2) · (m₁+m₂)/m₂ · ωγ/ε_eff, for an infinitely thick target. ε_eff is the laboratory stopping per active nucleus: the compound's mean stopping divided by the active atom fraction (explicit isotope fractions plus untagged element fraction × abundance). SRIM-2013 stopping, from the Energy Loss target.")
             }.wrappingFooter() }
+            .sideColumn()
 
             Section {
                 StepperRow(title: "J (resonance)", value: $spinJ)
@@ -156,6 +156,7 @@ struct ResonanceStrengthView: View {
             } footer: { Group {
                 Text("ωγ = (2J+1)/((2j₁+1)(2j₂+1)) · Γ_aΓ_b/Γ. Multiply by 2 for identical particles in the entrance channel.")
             }.wrappingFooter() }
+            .sideColumn()
 
             if let wg {
                 let res = NarrowResonance(energy: eCM, strength: wg)

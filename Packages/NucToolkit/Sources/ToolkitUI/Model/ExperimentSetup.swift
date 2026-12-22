@@ -18,6 +18,8 @@ struct ExperimentSetup: Codable, Equatable, Sendable {
     var resonances: [NarrowResonance]
     var screeningPotential: Double
     var isotopicAbundance: Double
+    /// The S factor was the reaction's placeholder, not a value anybody set; nil in setups saved before this field.
+    var sFactorIsPlaceholder: Bool?
     var channelRadiusR0: Double
     var beamCurrent: Double
     var chargeState: Int
@@ -41,6 +43,7 @@ struct ExperimentSetup: Codable, Equatable, Sendable {
         resonances = workbench.resonances
         screeningPotential = workbench.screeningPotential
         isotopicAbundance = workbench.isotopicAbundance
+        sFactorIsPlaceholder = workbench.sFactorIsPlaceholder
         channelRadiusR0 = workbench.channelRadiusR0
         beamCurrent = workbench.beamCurrent
         chargeState = workbench.chargeState
@@ -52,7 +55,7 @@ struct ExperimentSetup: Codable, Equatable, Sendable {
 
     @MainActor func restore(to workbench: Workbench) throws {
         guard version == 1 else { throw ExperimentError.unsupportedVersion }
-        _ = try Reaction(notation: reactionText)
+        let reaction = try Reaction(notation: reactionText)
         workbench.reactionText = reactionText
         workbench.beamEnergy = beamEnergy
         workbench.residualExcitation = residualExcitation
@@ -63,13 +66,15 @@ struct ExperimentSetup: Codable, Equatable, Sendable {
         workbench.layersAfter = layersAfter
         workbench.useTargetMeanEnergy = useTargetMeanEnergy
         workbench.temperatureT9 = temperatureT9
-        workbench.sFactorModel = sFactorModel
+        // Writing the same model again would mark a placeholder S factor as the user's own.
+        if workbench.sFactorModel != sFactorModel { workbench.sFactorModel = sFactorModel }
         workbench.resonances = resonances
         workbench.screeningPotential = screeningPotential
         workbench.isotopicAbundance = isotopicAbundance
+        workbench.restorePlaceholder(sFactorIsPlaceholder ?? false)
         workbench.channelRadiusR0 = channelRadiusR0
         workbench.beamCurrent = beamCurrent
-        workbench.chargeState = chargeState
+        workbench.chargeState = min(chargeState, max(1, reaction.projectile.z))
         workbench.spectrumSetup = spectrumSetup
         if let particleDetector { workbench.particleDetector = particleDetector }
         workbench.resolutionModel = resolutionModel

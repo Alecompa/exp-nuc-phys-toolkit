@@ -55,6 +55,9 @@ struct SettingsView: View {
                     LabeledContent("Downloaded tables", value: exforCache.map {
                         "\($0.tables) · \(ByteCountFormatter.string(fromByteCount: Int64($0.bytes), countStyle: .file))"
                     } ?? "…")
+                    Button("Delete ENDF/B Libraries", role: .destructive) {
+                        Task { await EndfClient.shared.clearCache(); cacheCleared += 1 }
+                    }
                     Button("Clear EXFOR Cache", role: .destructive) {
                         Task {
                             await ExforCache.clear()
@@ -63,9 +66,9 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("EXFOR")
+                    Text("EXFOR and ENDF/B")
                 } footer: { Group {
-                    Text("Cross-section tables come from the IAEA's EXFOR tables on GitHub (IAEA-NDS/exfortables_py, snapshot \(ExforIndex.bundled.date)). Only the index is in the app; a table downloads when you open its reaction and is kept for offline use.")
+                    Text("Cross-section tables come from the IAEA's EXFOR tables on GitHub (IAEA-NDS/exfortables_py, snapshot \(ExforIndex.bundled.date)). Only the index is in the app; a table downloads when you open its reaction and is kept for offline use. ENDF/B-VIII.1 libraries download when you ask for them.")
                 }.wrappingFooter() }
 
                 Section {

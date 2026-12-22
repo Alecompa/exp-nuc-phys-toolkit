@@ -45,18 +45,11 @@ extension View {
         #endif
     }
 
-    /// Adds a Done button above the keyboard (the decimal pad has no return key).
+    /// Adds a Done button above the keyboard (the decimal pad has no return key). Applied again around a
+    /// screen that has one (the setup bar does), it adds none.
     func keyboardDoneButton() -> some View {
         #if os(iOS)
-        toolbar {
-            ToolbarItem(placement: .keyboard) {
-                Button("Done") {
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                }
-                .fontWeight(.semibold)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-            }
-        }
+        modifier(KeyboardDoneButton())
         #else
         self
         #endif
@@ -167,7 +160,7 @@ extension Color {
         #if os(iOS)
         Color(uiColor: .secondarySystemGroupedBackground)
         #else
-        Color(nsColor: .controlBackgroundColor)
+        Color(nsColor: .quaternarySystemFill)   // as the boxes of a grouped form
         #endif
     }
 
@@ -225,14 +218,15 @@ enum Pasteboard {
 
 private struct ReadableContentWidth: ViewModifier {
     let maxWidth: CGFloat
-    @State private var width: CGFloat = 0
+    @Environment(\.toolWidth) private var measured
+    @State private var ownWidth: CGFloat = 0
 
     func body(content: Content) -> some View {
         // nil keeps the system margin, so iPhone and narrow iPad windows are unchanged.
-        let excess = (width - maxWidth) / 2
+        let excess = ((measured > 0 ? measured : ownWidth) - maxWidth) / 2
         content
             .contentMargins(.horizontal, excess > 20 ? excess : nil, for: .scrollContent)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { ownWidth = $0 }
     }
 }
 
@@ -248,29 +242,24 @@ extension View {
     }
 }
 
-/// Scrolling container of the calculator screens. iOS: an inset grouped `List`. Mac: a grouped `Form`, the
-/// System Settings look, whose sections lay out their own content, so long footers wrap (macOS lists give a
-/// footer one line) and fields line up like a Mac inspector.
-struct ToolList<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
+extension View {
+    /// Right-click Delete for a row that uses `onDelete` on iOS; no-op there. Rows of a `ToolList` with side columns
+    /// use `deletable` instead.
+    func macDeleteMenu(_ action: @escaping () -> Void) -> some View {
         #if os(macOS)
-        Form { content }.formStyle(.grouped)
+        deletable(action)
         #else
-        List { content }
+        self
         #endif
     }
-}
 
-extension View {
-    /// Right-click Delete for a row on the Mac, where grouped forms have no swipe-to-delete. No-op on iOS,
-    /// which keeps the swipe of `onDelete`.
-    func macDeleteMenu(_ action: @escaping () -> Void) -> some View {
+    /// Deletes a row: right-click on the Mac, where grouped forms have no swipe, and a swipe on iOS. Unlike
+    /// `onDelete`, it also works in the two-column layout of `ToolList`; do not use both.
+    func deletable(_ action: @escaping () -> Void) -> some View {
         #if os(macOS)
         contextMenu { Button("Delete", systemImage: "trash", role: .destructive, action: action) }
         #else
-        self
+        swipeActions(edge: .trailing) { Button("Delete", systemImage: "trash", role: .destructive, action: action) }
         #endif
     }
 }
@@ -308,6 +297,35 @@ struct FieldRowStyle: LabeledContentStyle {
             Spacer(minLength: 8)
             configuration.content
         }
+    }
+}
+#endif
+
+#if os(iOS)
+/// A preference and not an environment value, because sheets inherit the environment and need their own button.
+private struct HasKeyboardDoneButton: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+private struct KeyboardDoneButton: ViewModifier {
+    @State private var exists = false
+
+    func body(content: Content) -> some View {
+        content
+            .onPreferenceChange(HasKeyboardDoneButton.self) { exists = $0 }
+            .toolbar {
+                if !exists {
+                    ToolbarItem(placement: .keyboard) {
+                        Button("Done") {
+                            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                        }
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+            }
+            .preference(key: HasKeyboardDoneButton.self, value: true)
     }
 }
 #endif

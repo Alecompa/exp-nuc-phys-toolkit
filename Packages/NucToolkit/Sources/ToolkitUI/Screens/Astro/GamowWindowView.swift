@@ -4,19 +4,17 @@ import SwiftUI
 
 struct GamowWindowView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var editingSetup = false
 
     var body: some View {
         Group {
             if let r = workbench.reaction, let c = workbench.entranceChannel {
                 content(r, c)
             } else {
-                NoChargedChannelView(symbol: "sun.max.fill", editingSetup: $editingSetup)
+                NoChargedChannelView(symbol: "sun.max.fill")
             }
         }
         .navigationTitle("Gamow Window")
         .inlineTitle()
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
     }
 
     @ViewBuilder
@@ -28,7 +26,6 @@ struct GamowWindowView: View {
         ToolList {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
-                    ReactionHeader(reaction: r, edit: { editingSetup = true }, showsBeam: false)
                     HeroNumber(value: Fmt.keV(w.peak, digits: 4), unit: "keV",
                                caption: "Gamow peak E₀ at T₉ = \(Fmt.significant(t9, digits: 3))")
                     HStack(spacing: 8) {
@@ -46,10 +43,11 @@ struct GamowWindowView: View {
             } header: {
                 Text("Temperature")
             }
+            .sideColumn()
 
             Section {
                 GamowIntegrandChart(channel: c, t9: t9)
-                    .frame(height: 230)
+                    .plotHeight(230)
                     .padding(.vertical, 8)
             } header: {
                 Text("Integrand at this temperature")
@@ -69,10 +67,11 @@ struct GamowWindowView: View {
             } header: {
                 Text("Gamow window · \(c.label)")
             }
+            .sideColumn()
 
             Section {
                 GamowBandChart(channel: c, t9: t9)
-                    .frame(height: 230)
+                    .plotHeight(230)
                     .padding(.vertical, 8)
             } header: {
                 Text("Window vs temperature")
@@ -90,6 +89,7 @@ struct GamowWindowView: View {
             } header: {
                 Text("Channel")
             }
+            .sideColumn()
         }
         .groupedList()
         .notebookSnapshot {

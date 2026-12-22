@@ -90,7 +90,14 @@ private fun GammaSection(wb: Workbench, r: Reaction) {
     val geo = setup.geometry
     // Level scheme of the residual from ENSDF (IAEA LiveChart, cached on the device); null until loaded or offline.
     var scheme by remember(r.residual) { mutableStateOf(LiveChartClient.shared.cached(r.residual.z, r.residual.a)) }
-    LaunchedEffect(r.residual) { if (scheme == null) scheme = runCatching { LiveChartClient.shared.levelScheme(r.residual.z, r.residual.a) }.getOrNull() }
+    LaunchedEffect(r.residual) {
+        // The client answers from the cache unless it is missing or too old, and falls back to the old copy offline.
+        try {
+            scheme = LiveChartClient.shared.levelScheme(r.residual.z, r.residual.a)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) { }
+    }
     var cascadeNote = ""
     // Reaction γ rays: the capture primary, then the cascade of the residual level from the ENSDF branching ratios,
     // each line Doppler-shifted with the in-flight fraction from the level lifetimes (feeding included).

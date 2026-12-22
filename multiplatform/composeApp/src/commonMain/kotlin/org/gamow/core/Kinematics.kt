@@ -54,10 +54,15 @@ class TwoBodyKinematics(val m1: Double, val m2: Double, val m3: Double, val m4: 
     val centerOfMassEnergy: Double get() = sqrtS - m1 - m2
     val ejectileBetaCM: Double get() = if (e3Star > 0) pStar / e3Star else 0.0
 
-    /** Maximum lab angle of the ejectile (rad), or null when every angle is reachable. */
+    /**
+     * Maximum lab angle of the ejectile (rad), or null when every angle is reachable. Equal-mass elastic scattering: 90°
+     * (the centre of mass is then exactly as fast as the ejectile; rounding must not decide which is faster).
+     */
     val maxEjectileAngle: Double?
         get() {
-            if (!isOpen || m3 <= 0 || beta <= ejectileBetaCM) return null
+            if (!isOpen || m3 <= 0) return null
+            if (beta > 0 && abs(beta - ejectileBetaCM) < 1e-7 * beta) return PI / 2
+            if (beta <= ejectileBetaCM) return null
             val g3 = e3Star / m3
             val c2 = (1 - (g3 * g3) / (gamma * gamma)) / (beta * beta)
             return acos(sqrt(min(1.0, max(0.0, c2))))
@@ -72,11 +77,12 @@ class TwoBodyKinematics(val m1: Double, val m2: Double, val m3: Double, val m4: 
         val px3 = pStar * s
         val e3 = gamma * (e3Star + beta * pStar * c)
         val p3 = sqrt(pz3 * pz3 + px3 * px3)
-        val theta3 = atan2(px3, pz3)
+        // A product at rest has no direction; its angle tends to 90° as the momentum goes to zero.
+        val theta3 = if (p3 < ZERO_MOMENTUM * pStar) PI / 2 else atan2(px3, pz3)
         val pz4 = gamma * (-pStar * c + beta * e4Star)
         val e4 = gamma * (e4Star - beta * pStar * c)
-        val theta4 = atan2(pStar * s, pz4)
         val p4 = sqrt(pz4 * pz4 + px3 * px3)
+        val theta4 = if (p4 < ZERO_MOMENTUM * pStar) PI / 2 else atan2(pStar * s, pz4)
         val denom = gamma * pStar * abs(p3 - beta * e3 * cos(theta3))
         val jac = if (denom > 0) p3 * p3 / denom else Double.POSITIVE_INFINITY
         val h = 1e-5
@@ -101,17 +107,24 @@ class TwoBodyKinematics(val m1: Double, val m2: Double, val m3: Double, val m4: 
         if (root > 0) momenta.add((k * beta * c - root) / a)
         val result = mutableListOf<KinematicSolution>()
         for (p in momenta) {
-            if (p < 0 || k + beta * p * c < 0) continue
+            // Equal-mass elastic scattering has a root p = 0 at every angle, which rounding makes slightly positive.
+            if (p <= ZERO_MOMENTUM * pStar || k + beta * p * c < 0) continue
             val cosStar = max(-1.0, min(1.0, (p * c / gamma - beta * e3Star) / pStar))
             solution(acos(cosStar))?.let { result.add(it) }
         }
         return result.sortedByDescending { it.ejectileEnergy }
     }
 
-    /** Curve sampled uniformly in CM angle (both branches in order). */
+    /** Curve sampled uniformly in CM angle (both branches in order), without points where the ejectile is at rest. */
     fun curve(samples: Int = 181): List<KinematicSolution> {
         if (!isOpen || samples < 2) return emptyList()
         return (0 until samples).mapNotNull { solution(PI * it / (samples - 1)) }
+            .filter { it.ejectileMomentum >= ZERO_MOMENTUM * pStar }
+    }
+
+    private companion object {
+        /** Below this fraction of p*, a laboratory momentum is the rounding residue of an exact zero. */
+        const val ZERO_MOMENTUM = 1e-6
     }
 }
 

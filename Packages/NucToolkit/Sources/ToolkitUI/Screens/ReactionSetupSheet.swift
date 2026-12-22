@@ -65,14 +65,6 @@ struct ReactionSetupSheet: View {
                     Text("Light ions p d t h a n, photon g. Leave the residual empty to infer it.")
                 }.wrappingFooter() }
 
-                Section("Energies") {
-                    EnergyField(title: "Beam energy (lab)", keV: $beam, unit: workbench.energyUnit)
-                    ResidualLevelField(residual: reaction?.residual, keV: $excitation, unit: workbench.energyUnit,
-                                       maximum: reaction.map { TwoBodyKinematics(reaction: $0, beamEnergy: beam).centerOfMassEnergy + $0.qValue } ?? .infinity)
-                }
-
-                targetSection
-
                 if let r = reaction {
                     Section {
                         Button {
@@ -91,6 +83,14 @@ struct ReactionSetupSheet: View {
                 if !recent.isEmpty {
                     chipSection("Recent", Array(recent.prefix(8)), removable: false)
                 }
+
+                Section("Energies") {
+                    EnergyField(title: "Beam energy (lab)", keV: $beam, unit: workbench.energyUnit)
+                    ResidualLevelField(residual: reaction?.residual, keV: $excitation, unit: workbench.energyUnit,
+                                       maximum: reaction.map { TwoBodyKinematics(reaction: $0, beamEnergy: beam).centerOfMassEnergy + $0.qValue } ?? .infinity)
+                }
+
+                targetSection
 
                 Section("Examples") {
                     ForEach(Presets.groups, id: \.title) { group in
@@ -127,11 +127,14 @@ struct ReactionSetupSheet: View {
             .onChange(of: reaction) { _, new in
                 // Abundance follows the reaction: its stored value, or the natural abundance.
                 guard let new, new != lastReaction else { return }
+                // A level belongs to its nucleus.
+                if let old = lastReaction, old.residual != new.residual { excitation = 0 }
                 if lastReaction != nil { abundance = workbench.astroProfile(for: new).isotopicAbundance }
                 lastReaction = new
             }
         }
         .presentationDetents([.large])
+        .environment(\.numberCommitDelay, .zero)
         .onAppear {
             lastReaction = workbench.reaction
             text = workbench.reactionText
@@ -145,8 +148,9 @@ struct ReactionSetupSheet: View {
         }
         .sheet(isPresented: $editingMaterial) {
             if let current = currentMaterial {
-                TargetEditor(title: "Target material", initial: current, thickness: nil, reactionTarget: reactionElement) { t, _ in
+                TargetEditor(title: "Target", initial: current, thickness: thickness, reactionTarget: reactionElement) { t, d in
                     material = t == reactionElement ? nil : t
+                    thickness = d
                 }
             }
         }
@@ -181,7 +185,10 @@ struct ReactionSetupSheet: View {
                         Label("No \(r.target.symbol) in \(t.name)", systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
                         Spacer()
-                        Button("Use \(r.target.symbol)") { material = nil }.buttonStyle(.bordered).controlSize(.small)
+                        Button("Use \(r.target.symbol)") {
+                            if let new = reactionElement { thickness = workbench.thicknessUnit.converted(thickness, from: t, to: new) }
+                            material = nil
+                        }.buttonStyle(.bordered).controlSize(.small)
                     }
                     .font(.subheadline)
                 }
@@ -263,12 +270,19 @@ struct ReactionSetupSheet: View {
     }
 
     private func loadFields(_ notation: String) {
-        guard let open = notation.firstIndex(of: "("), let close = notation.firstIndex(of: ")"), open < close else { return }
+        guard let f = Self.fields(of: notation) else { return }
+        (targetText, projectileText, ejectileText, residualText) = f
+    }
+
+    /// The four fields of a notation. A residual that follows from the rest is empty ("Automatic"), so that changing
+    /// the target infers the new one.
+    static func fields(of notation: String) -> (target: String, projectile: String, ejectile: String, residual: String)? {
+        guard let open = notation.firstIndex(of: "("), let close = notation.firstIndex(of: ")"), open < close else { return nil }
         let pair = notation[notation.index(after: open)..<close].split(separator: ",", omittingEmptySubsequences: false)
-        guard pair.count == 2 else { return }
-        targetText = String(notation[..<open])
-        projectileText = String(pair[0]); ejectileText = String(pair[1])
-        residualText = String(notation[notation.index(after: close)...])
+        guard pair.count == 2 else { return nil }
+        let inferred = try? Reaction(notation: String(notation[...close]))
+        let residual = inferred != nil && inferred == (try? Reaction(notation: notation)) ? "" : String(notation[notation.index(after: close)...])
+        return (String(notation[..<open]), String(pair[0]), String(pair[1]), residual)
     }
 
     private func commit() {

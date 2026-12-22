@@ -305,20 +305,21 @@ public struct StoppingCalculator: Sendable {
         }
 
         let eStop = energy * 0.01
-        let h = path / Double(steps)
         let v0 = pow(max(sigmaIn, 0) * 1000, 2)
         var x = 0.0, e = energy, v = v0, vb = v0
         var lossE = 0.0, lossN = 0.0
         var stopped = false
-        var profile = [EnergyLoss.Point(depth: 0, energy: e, sigma: max(sigmaIn, 0))]
-        for _ in 0..<steps {
+        let entrance = EnergyLoss.Point(depth: 0, energy: energy, sigma: max(sigmaIn, 0))
+        var profile = [entrance]
+        /// One Runge–Kutta step over `h` Å; false when the ions stop in it (the state is then left unchanged).
+        func advance(_ h: Double) throws -> Bool {
             let k1 = try deriv(e, v, vb)
             let k2 = try deriv(max(e + h / 2 * k1.0, eStop / 2), v + h / 2 * k1.1, vb + h / 2 * k1.2)
             let k3 = try deriv(max(e + h / 2 * k2.0, eStop / 2), v + h / 2 * k2.1, vb + h / 2 * k2.2)
             let k4 = try deriv(max(e + h * k3.0, eStop / 2), v + h * k3.1, vb + h * k3.2)
             let de = h / 6 * (k1.0 + 2 * k2.0 + 2 * k3.0 + k4.0)
             let eNew = e + de
-            if eNew <= eStop { stopped = true; break }
+            if eNew <= eStop { return false }
             let mid = try stop(max(e + de / 2, eStop / 2))
             lossE += -de * mid.electronic / mid.total
             lossN += -de * mid.nuclear / mid.total
@@ -327,6 +328,18 @@ public struct StoppingCalculator: Sendable {
             e = eNew
             x += h
             profile.append(.init(depth: x, energy: e, sigma: v.squareRoot() / 1000))
+            return true
+        }
+        for _ in 0..<steps where !stopped { stopped = try !advance(path / Double(steps)) }
+        if stopped {
+            // The steps followed the layer's thickness, not the range: a layer much thicker than the range is lost in
+            // a few of them, or in the first. Integrate again with steps of 0.2 % of the initial energy.
+            x = 0; e = energy; v = v0; vb = v0; lossE = 0; lossN = 0
+            stopped = false
+            profile = [entrance]
+            while !stopped, x < path {
+                stopped = try !advance(min(path - x, 0.002 * energy / (stop(e).total / 1000)))
+            }
         }
         // Path-averaged energy (trapezoidal).
         var meanE = profile[0].energy

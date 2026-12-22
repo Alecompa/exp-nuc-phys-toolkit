@@ -28,7 +28,8 @@ public struct MeasuredSpectrum: Hashable, Sendable {
     }
 
     /// Reads ORTEC .Spe (text) and .Chn (binary), or plain text: one column of counts, or two columns
-    /// (channel or energy, counts) separated by commas, semicolons, tabs or spaces. Lines starting with #
+    /// (channel or energy, counts) separated by commas, semicolons, tabs or spaces; in lines with semicolons or
+    /// tabs a comma is a decimal comma. Lines starting with #
     /// and non-numeric headers are skipped. A two-column file whose first column is not 0, 1, 2… is taken as
     /// calibrated energies (keV) and gives a linear calibration from its first and last rows.
     public static func read(_ data: Data, name: String) throws -> MeasuredSpectrum {
@@ -41,6 +42,9 @@ public struct MeasuredSpectrum: Hashable, Sendable {
         if text.contains("$DATA:") { return try spe(text, name: name) }
         return try columns(text, name: name)
     }
+
+    /// Largest channel number accepted: far above any real spectrum, small enough to allocate.
+    static let maximumChannel = (1 << 22) - 1
 
     static func spe(_ text: String, name: String) throws -> MeasuredSpectrum {
         let lines = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }
@@ -56,16 +60,21 @@ public struct MeasuredSpectrum: Hashable, Sendable {
                 i += 2
             case "$DATA:":
                 let range = lines[safe: i + 1]?.split(separator: " ").compactMap { Int($0) } ?? []
-                guard range.count >= 2, range[1] >= range[0] else { throw ImportError.unreadable("bad $DATA range") }
+                guard range.count >= 2, range[0] >= 0, range[1] >= range[0], range[1] <= maximumChannel else { throw ImportError.unreadable("bad $DATA range") }
                 let n = range[1] - range[0] + 1
-                counts = (0..<n).compactMap { lines[safe: i + 2 + $0].flatMap { Double($0) } }
+                // A missing or unreadable line would shift every later channel.
+                let read = (0..<n).prefix { lines[safe: i + 2 + $0].flatMap { Double($0) }?.isFinite ?? false }.count
+                guard read == n else { throw ImportError.unreadable("$DATA declares \(n) channels, but channel \(range[0] + read) has no count") }
+                // Padded so that index = channel.
+                counts = [Double](repeating: 0, count: range[0]) + lines[(i + 2)..<(i + 2 + n)].compactMap { Double($0) }
                 i += 2 + n
             case "$ENER_FIT:", "$MCA_CAL:":
                 let isFit = lines[i] == "$ENER_FIT:"
                 var row = lines[safe: i + 1] ?? ""
                 if !isFit { row = lines[safe: i + 2] ?? "" }      // $MCA_CAL: first line is the number of terms
                 let c = row.split(separator: " ").compactMap { Double($0) }
-                if c.count >= 2, c[1] != 0, cal == nil { cal = EnergyCalibration(coefficients: Array(c.prefix(3))) }
+                // Maestro writes the linear $ENER_FIT before the quadratic $MCA_CAL: the latter wins in any order.
+                if c.count >= 2, c[1] != 0, !isFit || cal == nil { cal = EnergyCalibration(coefficients: Array(c.prefix(3))) }
                 i += isFit ? 2 : 3
             default:
                 i += 1
@@ -88,7 +97,8 @@ public struct MeasuredSpectrum: Hashable, Sendable {
         let real = Double(u32(8)) * 0.02, live = Double(u32(12)) * 0.02
         let n = Int(UInt16(bytes[30]) | UInt16(bytes[31]) << 8)
         guard n > 0, data.count >= 32 + 4 * n else { throw ImportError.unreadable("channel count does not match the file size") }
-        let counts = (0..<n).map { Double(u32(32 + 4 * $0)) }
+        // Padded so that index = channel.
+        let counts = [Double](repeating: 0, count: max(0, i16(28))) + (0..<n).map { Double(u32(32 + 4 * $0)) }
         return MeasuredSpectrum(name: name, counts: counts, liveTime: live, realTime: real)
     }
 
@@ -97,10 +107,13 @@ public struct MeasuredSpectrum: Hashable, Sendable {
         for raw in text.components(separatedBy: .newlines) {
             let line = raw.trimmingCharacters(in: .whitespaces)
             guard !line.isEmpty, !line.hasPrefix("#") else { continue }
-            let tokens = line.split(whereSeparator: { ",;\t ".contains($0) })
-            let fields = tokens.compactMap { Double($0) }
+            // Next to a semicolon or tab a comma is a decimal comma (European spreadsheets).
+            let decimalComma = line.contains(";") || line.contains("\t")
+            let tokens = line.split(whereSeparator: { (decimalComma ? ";\t " : ",;\t ").contains($0) })
+            let fields = tokens.compactMap { Double(decimalComma ? $0.replacingOccurrences(of: ",", with: ".") : String($0)) }
             // Header or comment lines ("Live time: 100") have a non-numeric token: skip them whole.
             guard !fields.isEmpty, fields.count == tokens.count else { continue }
+            guard fields.allSatisfy(\.isFinite) else { throw ImportError.unreadable("“\(line.prefix(40))” is not a finite number") }
             rows.append(fields)
         }
         guard !rows.isEmpty else { throw ImportError.empty }
@@ -115,6 +128,7 @@ public struct MeasuredSpectrum: Hashable, Sendable {
         let isChannels = x.enumerated().allSatisfy { abs($0.element - Double($0.offset) - x[0]) < 1e-9 }
         if isChannels {
             // Channel numbers may start at 0 or 1; pad so that index = channel.
+            guard x[0] <= Double(maximumChannel) else { throw ImportError.unreadable("channel numbers start at \(x[0])") }
             let start = max(0, Int(x[0]))
             return MeasuredSpectrum(name: name, counts: [Double](repeating: 0, count: start) + y)
         }

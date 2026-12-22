@@ -95,6 +95,7 @@ struct DecayView: View {
                 } header: {
                     Text("Amount")
                 }
+                .sideColumn()
 
                 Section {
                     LabeledContent("Elapsed time") {
@@ -111,7 +112,7 @@ struct DecayView: View {
                     ValueRow(label: "Remaining fraction", value: Fmt.significant(pow(0.5, t / h), digits: 5))
                     ValueRow(label: "Decays in the interval", value: Fmt.significant(RadioactiveDecay.decays(initial: a0, from: 0, to: t, halfLife: h)))
                     DecayChart(a0: a0, halfLife: h, t: t, unit: timeUnit)
-                        .frame(height: 200)
+                        .plotHeight(200)
                         .padding(.vertical, 6)
                 } header: {
                     Text("Decay")
@@ -124,6 +125,7 @@ struct DecayView: View {
                 } header: {
                     Text("Time to decay")
                 }
+                .sideColumn()
             }
         }
         .groupedList()

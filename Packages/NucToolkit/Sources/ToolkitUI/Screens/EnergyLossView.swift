@@ -6,7 +6,6 @@ import SwiftUI
 /// target layer, optional layers behind (backing). The target layer gives the effective energy.
 struct EnergyLossView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var editingSetup = false
     @State private var editing: LayerEdit?
 
     enum LayerEdit: Identifiable, Hashable {
@@ -21,13 +20,8 @@ struct EnergyLossView: View {
             if let ion = workbench.stoppingIon, let target = workbench.stoppingTarget, let r = workbench.reaction {
                 content(ion: ion, target: target, reaction: r)
             } else {
-                ContentUnavailableView {
-                    Label("No beam ion", systemImage: "arrow.down.right")
-                } description: {
-                    Text("Energy loss uses the projectile and beam energy of the current reaction (Z ≤ 92).")
-                } actions: {
-                    Button("Edit Setup") { editingSetup = true }.buttonStyle(.glassProminent)
-                }
+                SetupUnavailable(title: "No beam ion", symbol: "arrow.down.right",
+                                 message: "Energy loss uses the projectile and beam energy of the current reaction (Z ≤ 92).")
             }
         }
         .navigationTitle("Energy Loss")
@@ -43,7 +37,6 @@ struct EnergyLossView: View {
                 .disabled(workbench.stoppingIon == nil)
             }
         }
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
         .sheet(item: $editing) { edit in editor(edit) }
     }
 
@@ -88,21 +81,11 @@ struct EnergyLossView: View {
             }
 
             Section {
-                EnergyField(title: "Beam energy", keV: $workbench.beamEnergy, unit: unit)
-                NumberField(title: "Tilt", value: $workbench.layerAngle, unit: "°", range: 0...89)
-            } header: {
-                Text("Beam")
-            } footer: { Group {
-                Text("Tilt: angle between the beam and the layer normal, for every layer.")
-            }.wrappingFooter() }
-
-            Section {
                 ForEach(workbench.layersBefore) { layer in
                     layerRow(layer, result: outcome.flatMap { o in
                         workbench.layersBefore.firstIndex(of: layer).flatMap { o.before.indices.contains($0) ? o.before[$0] : nil }
                     }, unit: unit, tUnit: tUnit)
                 }
-                .onDelete { workbench.layersBefore.remove(atOffsets: $0) }
                 .onMove { workbench.layersBefore.move(fromOffsets: $0, toOffset: $1) }
 
                 if let t = workbench.targetLayer {
@@ -114,23 +97,23 @@ struct EnergyLossView: View {
                         workbench.layersAfter.firstIndex(of: layer).flatMap { o.after.indices.contains($0) ? o.after[$0] : nil }
                     }, unit: unit, tUnit: tUnit)
                 }
-                .onDelete { workbench.layersAfter.remove(atOffsets: $0) }
                 .onMove { workbench.layersAfter.move(fromOffsets: $0, toOffset: $1) }
 
                 if !hasStack {
                     Button("Add Layer in Front (Window, Dead Layer)", systemImage: "plus") { editing = .add(front: true) }
                     Button("Add Layer Behind (Backing)", systemImage: "plus") { editing = .add(front: false) }
                 }
+                NumberField(title: "Tilt of all layers", value: $workbench.layerAngle, unit: "°", range: 0...89)
             } header: {
                 Text("Layers · beam direction ↓")
             } footer: { Group {
-                Text("\(GestureWords.tap) a layer to edit its material and thickness. Mean energy and energy spread leaving one layer enter the next.")
+                Text("Mean energy and energy spread leaving one layer enter the next. Tilt: angle between the beam and the layer normal.")
             }.wrappingFooter() }
 
             if let outcome, outcome.all.contains(where: { $0.profile.count > 2 }) {
                 Section {
                     StackDepthChart(outcome: outcome, layers: workbench.allLayers, unit: unit, thicknessUnit: tUnit)
-                        .frame(height: 230)
+                        .plotHeight(230)
                         .padding(.vertical, 8)
                 } header: {
                     Text("Energy along the path")
@@ -159,6 +142,7 @@ struct EnergyLossView: View {
                 } footer: { Group {
                     Text("Mean energy from dE/dx = −S(E); variance from Bohr straggling stretched by the slope of S (LunaSRIM). Path-length and nuclear straggling are neglected.")
                 }.wrappingFooter() }
+                .sideColumn()
 
                 if !result.stopped {
                     Section {
@@ -177,6 +161,7 @@ struct EnergyLossView: View {
                     } footer: { Group {
                         Text("For a thin target with a slowly varying cross section, the reaction effectively happens at the mean energy. With the switch on, the other tools use it in place of the beam energy.")
                     }.wrappingFooter() }
+                    .sideColumn()
                 }
             }
         }
@@ -250,6 +235,17 @@ struct EnergyLossView: View {
         .tint(.primary)
         .rowButton()
         .accessibilityHint("Edit layer")
+        .swipeActions(edge: .trailing) {
+            if !isTarget { Button("Delete", systemImage: "trash", role: .destructive) { remove(layer.id) } }
+        }
+        .contextMenu {
+            if !isTarget {
+                Button("Move Up", systemImage: "arrow.up") { move(layer.id, by: -1) }.disabled(!canMove(layer.id, by: -1))
+                Button("Move Down", systemImage: "arrow.down") { move(layer.id, by: 1) }.disabled(!canMove(layer.id, by: 1))
+                Divider()
+                Button("Delete", systemImage: "trash", role: .destructive) { remove(layer.id) }
+            }
+        }
     }
 
     // MARK: Editor
@@ -286,6 +282,22 @@ struct EnergyLossView: View {
     private func update(_ id: UUID, _ change: (inout StackLayer) -> Void) {
         if let i = workbench.layersBefore.firstIndex(where: { $0.id == id }) { change(&workbench.layersBefore[i]) }
         if let i = workbench.layersAfter.firstIndex(where: { $0.id == id }) { change(&workbench.layersAfter[i]) }
+    }
+
+    private func canMove(_ id: UUID, by offset: Int) -> Bool {
+        [workbench.layersBefore, workbench.layersAfter].contains { layers in
+            layers.firstIndex { $0.id == id }.map { layers.indices.contains($0 + offset) } ?? false
+        }
+    }
+
+    /// Reorders a layer on its side of the target.
+    private func move(_ id: UUID, by offset: Int) {
+        func swap(_ layers: inout [StackLayer]) {
+            guard let i = layers.firstIndex(where: { $0.id == id }), layers.indices.contains(i + offset) else { return }
+            layers.swapAt(i, i + offset)
+        }
+        swap(&workbench.layersBefore)
+        swap(&workbench.layersAfter)
     }
 
     private func remove(_ id: UUID) {

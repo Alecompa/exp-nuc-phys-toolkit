@@ -12,14 +12,12 @@ struct DetectorSpectrumView: View {
 
     @Environment(Workbench.self) private var workbench
     @State private var mode: Mode?
-    @State private var editingSetup = false
 
     var body: some View {
         let mode = mode ?? defaultMode
         ToolList {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
-                    if let r = workbench.reaction { ReactionHeader(reaction: r) { editingSetup = true } }
                     Picker("Detector", selection: Binding(get: { mode }, set: { self.mode = $0 })) {
                         ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
                     }
@@ -41,7 +39,6 @@ struct DetectorSpectrumView: View {
         .inlineTitle()
         .scrollDismissesKeyboard(.interactively)
         .keyboardDoneButton()
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
     }
 
     /// Energy available to excite the residual: E_cm + Q₀.
@@ -152,9 +149,8 @@ private struct GammaSpectrumSections: View {
                             }
                         }
                         .padding(.vertical, 2)
-                        .macDeleteMenu { workbench.spectrumSetup.lines.removeAll { $0.id == line.id } }
+                        .deletable { workbench.spectrumSetup.lines.removeAll { $0.id == line.id } }
                     }
-                    .onDelete { workbench.spectrumSetup.lines.remove(atOffsets: $0) }
                     Menu {
                         Menu("Calibration source") {
                             ForEach(CalibrationSources.all) { source in Button(source.label) { addSource(source) } }
@@ -167,6 +163,7 @@ private struct GammaSpectrumSections: View {
                     GroupLabel(title: "Sources & custom lines", symbol: "rays", detail: n == 0 ? "none" : "\(n) on")
                 }
             } header: { Text("In the spectrum") }
+            .sideColumn()
 
             Section {
                 Picker("Detector", selection: $workbench.resolutionModel) {
@@ -203,6 +200,7 @@ private struct GammaSpectrumSections: View {
             } header: { Text("Detector") } footer: { Group {
                 Text("In-beam γ rays are Doppler shifted by the c.m. velocity at this angle.")
             }.wrappingFooter() }
+            .sideColumn()
 
             Section {
                 DisclosureGroup("Energy window and continuum", isExpanded: $showWindow) {
@@ -214,12 +212,14 @@ private struct GammaSpectrumSections: View {
                     NumberField(title: "Compton / peak", value: $workbench.spectrumSetup.continuumRatio, range: 0...100)
                 }
             }
+            .sideColumn()
 
             Section {
                 Link("NIST attenuation tables", destination: URL(string: "https://physics.nist.gov/PhysRefData/XrayMassCoef/chap2.html")!)
             } footer: { Group {
                 Text("One Compton/peak ratio for all lines (in reality it rises with energy); emission in flight is a flat Doppler box at full recoil velocity (no slowing-down shape). No summing, pile-up or multiple scattering.")
             }.wrappingFooter() }
+            .sideColumn()
         }
         .task(id: workbench.reaction?.residual) {
             scheme = nil
@@ -346,7 +346,7 @@ private struct ParticleSpectrumSections: View {
             Section {
                 if groups.contains(where: { $0.detected != nil && !$0.neutral }) {
                     ParticleChart(groups: groups.filter { !$0.neutral })
-                        .frame(height: 220)
+                        .plotHeight(220)
                         .padding(.vertical, 6)
                 } else if groups.isEmpty {
                     ContentUnavailableView("No particles at this angle", systemImage: "scope")
@@ -366,6 +366,7 @@ private struct ParticleSpectrumSections: View {
             } header: { Text("Detector") } footer: { Group {
                 Text("Elastic peaks are the beam scattered by each element of the target material.")
             }.wrappingFooter() }
+            .sideColumn()
 
             FoilsSection(foils: $workbench.particleDetector.foils,
                          footer: "Energy loss and straggling from SRIM. Add foils to stop elastic scattering before the detector.")
@@ -440,6 +441,7 @@ private struct FoilsSection: View {
 
     var body: some View {
         Section { FoilRows(foils: $foils) } header: { Text("Foils") } footer: { Group { Text(footer) }.wrappingFooter() }
+            .sideColumn()
     }
 }
 
@@ -467,9 +469,8 @@ private struct FoilRows: View {
                     ThicknessField(angstrom: $foil.thickness, target: foil.material, unit: $workbench.thicknessUnit)
                     NumberField(title: "Tilt", value: $foil.angle, unit: "°", range: 0...89)
                 }
-                .macDeleteMenu { foils.removeAll { $0.id == foil.id } }
+                .deletable { foils.removeAll { $0.id == foil.id } }
             }
-            .onDelete { foils.remove(atOffsets: $0) }
             Button("Add foil", systemImage: "plus") { editing = DetectorFoil() }
                 .sheet(item: $editing) { foil in
                     TargetEditor(title: "Foil", initial: foil.material, thickness: foil.thickness) { material, thickness in
@@ -533,10 +534,9 @@ private struct BackgroundRows: View {
                         Text(source.note).font(.caption2).foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 2)
-                    .macDeleteMenu { setup.backgrounds.removeAll { $0.id == entry.id } }
+                    .deletable { setup.backgrounds.removeAll { $0.id == entry.id } }
                 }
             }
-            .onDelete { setup.backgrounds.remove(atOffsets: $0) }
             Menu {
                 let available = BackgroundLibrary.beamInduced.filter { s in
                     !setup.backgrounds.contains { $0.id == s.id } &&

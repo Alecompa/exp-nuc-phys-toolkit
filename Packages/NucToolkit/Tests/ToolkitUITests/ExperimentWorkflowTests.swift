@@ -26,6 +26,22 @@ struct ExperimentWorkflowTests {
         #expect(ExperimentSetup(workbench) == snapshot)
     }
 
+    /// The first launch must not store the placeholder as the user's S factor: the warning was gone from the second launch on.
+    @Test func placeholderSurvivesARelaunch() throws {
+        let defaults = isolatedDefaults()
+        _ = Workbench(defaults: defaults)
+        #expect(Workbench(defaults: defaults).sFactorIsPlaceholder)
+        // Stored by an earlier version: repaired once, and a value set by hand stays.
+        let old = isolatedDefaults()
+        let bad = Workbench.AstroProfile(sFactorModel: SFactorModel(s0: 1), resonances: [], screeningPotential: 0, isotopicAbundance: 98.94, placeholder: false)
+        var own = bad; own.sFactorModel.s0 = 1.6
+        old.set(try JSONEncoder().encode(["12C(p,g)13N": bad, "14N(p,g)15O": own]), forKey: "astro.profiles")
+        let w = Workbench(defaults: old)
+        #expect(w.sFactorIsPlaceholder)
+        w.reactionText = "14N(p,g)15O"
+        #expect(!w.sFactorIsPlaceholder && w.sFactorModel.s0 == 1.6)
+    }
+
     @Test func freshInstallUsesReactionDefaults() {
         let workbench = Workbench(defaults: isolatedDefaults())        // nothing saved
         #expect(workbench.sFactorIsPlaceholder)

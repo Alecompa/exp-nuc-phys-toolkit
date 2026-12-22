@@ -60,6 +60,9 @@ data class MeasuredSpectrum(
             return columns(text, name)
         }
 
+        /** Largest channel number accepted: far above any real spectrum, small enough to allocate. */
+        private const val MAX_CHANNEL = (1 shl 22) - 1
+
         internal fun spe(text: String, name: String): MeasuredSpectrum {
             val lines = lines(text).map { trimSpaces(it) }
             var counts: List<Double> = emptyList()
@@ -76,9 +79,13 @@ data class MeasuredSpectrum(
                     }
                     "\$DATA:" -> {
                         val range = lines.getOrNull(i + 1)?.let { words(it).mapNotNull(SpecMath::parseInt) } ?: emptyList()
-                        if (range.size < 2 || range[1] < range[0]) throw SpectrumImportException(SpectrumImportException.Kind.UNREADABLE, "bad \$DATA range")
+                        if (range.size < 2 || range[0] < 0 || range[1] < range[0] || range[1] > MAX_CHANNEL) throw SpectrumImportException(SpectrumImportException.Kind.UNREADABLE, "bad \$DATA range")
                         val n = range[1] - range[0] + 1
-                        counts = (0 until n).mapNotNull { k -> lines.getOrNull(i + 2 + k)?.let(SpecMath::parseDouble) }
+                        // A missing or unreadable line would shift every later channel. Padded so that index = channel.
+                        counts = List(range[0]) { 0.0 } + (0 until n).map { k ->
+                            lines.getOrNull(i + 2 + k)?.let(SpecMath::parseDouble)?.takeIf { it.isFinite() }
+                                ?: throw SpectrumImportException(SpectrumImportException.Kind.UNREADABLE, "\$DATA declares $n channels, but channel ${range[0] + k} has no count")
+                        }
                         i += 2 + n
                     }
                     "\$ENER_FIT:", "\$MCA_CAL:" -> {
@@ -86,7 +93,8 @@ data class MeasuredSpectrum(
                         // $MCA_CAL: first line is the number of terms.
                         val row = (if (isFit) lines.getOrNull(i + 1) else lines.getOrNull(i + 2)) ?: ""
                         val c = words(row).mapNotNull(SpecMath::parseDouble)
-                        if (c.size >= 2 && c[1] != 0.0 && cal == null) cal = EnergyCalibration(c.take(3))
+                        // Maestro writes the linear $ENER_FIT before the quadratic $MCA_CAL: the latter wins in any order.
+                        if (c.size >= 2 && c[1] != 0.0 && (!isFit || cal == null)) cal = EnergyCalibration(c.take(3))
                         i += if (isFit) 2 else 3
                     }
                     else -> i += 1
@@ -107,7 +115,8 @@ data class MeasuredSpectrum(
             val live = u32(12).toDouble() * 0.02
             val n = b(30) or (b(31) shl 8)
             if (n <= 0 || data.size < 32 + 4 * n) throw SpectrumImportException(SpectrumImportException.Kind.UNREADABLE, "channel count does not match the file size")
-            val counts = (0 until n).map { u32(32 + 4 * it).toDouble() }
+            // Padded so that index = channel.
+            val counts = List(max(0, i16(28))) { 0.0 } + (0 until n).map { u32(32 + 4 * it).toDouble() }
             return MeasuredSpectrum(name, counts, live, real)
         }
 
@@ -116,10 +125,13 @@ data class MeasuredSpectrum(
             for (raw in lines(text)) {
                 val line = trimSpaces(raw)
                 if (line.isEmpty() || line.startsWith("#")) continue
-                val tokens = line.split(',', ';', '\t', ' ').filter { it.isNotEmpty() }
+                // Next to a semicolon or tab a comma is a decimal comma (European spreadsheets).
+                val tokens = (if (';' in line || '\t' in line) line.replace(',', '.').split(';', '\t', ' ') else line.split(',', ' '))
+                    .filter { it.isNotEmpty() }
                 val fields = tokens.mapNotNull(SpecMath::parseDouble)
                 // Header or comment lines ("Live time: 100") have a non-numeric token: skip them whole.
                 if (fields.isEmpty() || fields.size != tokens.size) continue
+                if (!fields.all { it.isFinite() }) throw SpectrumImportException(SpectrumImportException.Kind.UNREADABLE, "“${line.take(40)}” is not a finite number")
                 rows.add(fields)
             }
             if (rows.isEmpty()) throw SpectrumImportException(SpectrumImportException.Kind.EMPTY)
@@ -135,6 +147,7 @@ data class MeasuredSpectrum(
             val isChannels = x.withIndex().all { (i, v) -> abs(v - i.toDouble() - x[0]) < 1e-9 }
             if (isChannels) {
                 // Channel numbers may start at 0 or 1; pad so that index = channel.
+                if (x[0] > MAX_CHANNEL) throw SpectrumImportException(SpectrumImportException.Kind.UNREADABLE, "channel numbers start at ${x[0]}")
                 val start = max(0, x[0].toInt())
                 return MeasuredSpectrum(name, List(start) { 0.0 } + y)
             }

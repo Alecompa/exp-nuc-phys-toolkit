@@ -55,7 +55,8 @@ object GasTarget {
 
     /**
      * Atoms per molecule: 2 for the diatomic gases H, N, O, F, Cl, Br, I as single elements, 1 for other single
-     * elements, otherwise the sum of the stoichiometries (N₂O → 3).
+     * elements, the tabulated size of the gases in SRIM's dictionary (which lists atom fractions only), otherwise the
+     * sum of the stoichiometries (N₂O → 3).
      */
     fun defaultAtomsPerMolecule(target: StoppingTarget): Double {
         if (target.components.size == 1) {
@@ -64,6 +65,41 @@ object GasTarget {
             if (stoich > 1 && stoich == roundHalfAway(stoich)) return stoich
             return if (z in setOf(1, 7, 8, 9, 17, 35, 53)) 2.0 else 1.0
         }
-        return max(1.0, target.components.fold(0.0) { s, c -> s + c.stoichiometry })
+        val key = libraryKey(target.name)
+        moleculeSizes[key]?.let { if (isLibraryGas(target, key)) return it }
+        mixtureSizes.entries.firstOrNull { isLibraryGas(target, it.key) }?.let { return it.value }
+        // A noble gas next to other elements is a mixture, not a molecule: no integer formula to recover.
+        val isMixture = target.components.any { it.z in setOf(2, 10, 18, 36, 54, 86) }
+        val counts = if (isMixture) target.components.map { it.stoichiometry } else target.displayStoichiometries
+        return max(1.0, counts.fold(0.0) { s, n -> s + n })
+    }
+
+    /** Atoms per molecule of the dictionary gases whose atom fractions reduce to a smaller formula than the molecule's (C₂H₄ → CH₂). */
+    private val moleculeSizes = mapOf(
+        "acetylene" to 4.0, "ethylene" to 6.0, "ethane" to 8.0, "cyclopropane" to 9.0, "cyclobutane" to 12.0, "butene" to 12.0,
+        "butyne" to 10.0, "1-3 butadiene" to 10.0, "iso-butane" to 14.0, "butane, n-butane" to 14.0,
+        "1 2 difluoroethane" to 8.0, "1 2 difluoroethene" to 6.0, "ethane hexafluoride" to 8.0, "freon-116" to 8.0, "freon-c-318" to 12.0,
+    )
+
+    /**
+     * Mean atoms per molecule of the dictionary's gas mixtures. Dry air: N₂, O₂, Ar and CO₂ in the listed atom fractions.
+     * P-10: 0.90 Ar + 0.02 CH₄ as listed (atom fractions). Tissue-equivalent gases, by partial pressure: 64.4 % CH₄ or
+     * 55 % C₃H₈, with 32.4 % or 39.6 % CO₂ and 3.2 % or 5.4 % N₂.
+     */
+    private val mixtureSizes = mapOf(
+        "air, dry" to 1.991, "p-10 gas" to 1 / 0.92,
+        "tissue-eq. gas methane based" to 4.256, "tissue-eq. gas propane based" to 7.346,
+    )
+
+    /** Dictionary name without its ICRU number, lower case. */
+    private fun libraryKey(name: String): String = name.substringBefore('(').replace('_', ' ').trim().lowercase()
+
+    /** `target` still has the composition of the dictionary gas called `key`. */
+    private fun isLibraryGas(target: StoppingTarget, key: String): Boolean {
+        val parts = target.components.zip(target.fractions)
+        return SRIMData.shared.compounds.any { c ->
+            c.gas && c.elements.size == parts.size && libraryKey(c.name) == key &&
+                parts.all { (comp, f) -> c.elements.any { it[0].toInt() == comp.z && kotlin.math.abs(it[1] - f) < 2e-3 } }
+        }
     }
 }

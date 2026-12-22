@@ -2,6 +2,7 @@ package org.gamow.core.runplanning
 
 import org.gamow.core.ChargedChannel
 import org.gamow.core.astro.SFactorModel
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.sqrt
 
@@ -59,6 +60,19 @@ fun ChargedChannel.Companion.thinTargetYield(crossSection: Double, arealDensity:
 private fun ChargedChannel.sigma(model: SFactorModel, ecm: Double, ue: Double): Double =
     crossSection(model.s(ecm), ecm) * (if (ue > 0) screeningFactor(ecm, ue) else 1.0)
 
+private class Piece(val from: Double, val to: Double, val steps: Int)
+
+/**
+ * Pieces of the laboratory energy range for the integrals below. A table is integrated from node to node, since S is
+ * smooth only between its points: a uniform grid can step over a resonance.
+ */
+private fun ChargedChannel.integrationPieces(model: SFactorModel, e0: Double, e1: Double, steps: Int): List<Piece> {
+    if (model.kind != SFactorModel.Kind.TABLE) return listOf(Piece(e0, e1, steps))
+    val nodes = model.table.map { labEnergy(it.energy) }.filter { it > e0 && it < e1 }.sorted()
+    return (listOf(e0) + nodes).zip(nodes + e1).filter { (a, b) -> a < b }
+        .map { (a, b) -> Piece(a, b, max(2, ceil(steps * (b - a) / (e1 - e0)).toInt())) }
+}
+
 /**
  * Yield of a target of finite thickness from an S factor: Y = ∫ σ(E)/ε(E) dE over the laboratory energies from
  * `exitEnergy` to `entranceEnergy` (keV), ε the laboratory stopping cross section per active nucleus (eV cm², a
@@ -70,18 +84,22 @@ fun ChargedChannel.targetYield(
 ): Double {
     val e1 = entranceEnergy; val e0 = exitEnergy
     if (!(e1.isFinite() && e0.isFinite() && e1 > e0 && e0 >= 0 && steps > 0)) return 0.0
-    val n = if (steps % 2 == 0) steps else steps + 1
-    val h = (e1 - e0) / n
-    var sum = 0.0
-    for (i in 0..n) {
-        val eLab = max(e0 + i * h, 1e-3)
-        val ecm = cmEnergy(eLab)
-        val sigma = sigma(sFactor, ecm, screening)
-        val w = if (i == 0 || i == n) 1.0 else if (i % 2 == 1) 4.0 else 2.0
-        val s = stopping(eLab)
-        sum += if (s > 0) w * sigma * 1e-24 / s else 0.0
+    var total = 0.0
+    for (piece in integrationPieces(sFactor, e0, e1, steps)) {
+        val n = if (piece.steps % 2 == 0) piece.steps else piece.steps + 1
+        val h = (piece.to - piece.from) / n
+        var sum = 0.0
+        for (i in 0..n) {
+            val eLab = max(piece.from + i * h, 1e-3)
+            val ecm = cmEnergy(eLab)
+            val sigma = sigma(sFactor, ecm, screening)
+            val w = if (i == 0 || i == n) 1.0 else if (i % 2 == 1) 4.0 else 2.0
+            val s = stopping(eLab)
+            sum += if (s > 0) w * sigma * 1e-24 / s else 0.0
+        }
+        total += sum * h * 1e3 / 3        // dE in eV
     }
-    return sum * h * 1e3 / 3        // dE in eV
+    return total
 }
 
 /** Yield-weighted mean centre-of-mass energy in the same target (the "effective energy"), or null. */
@@ -92,14 +110,16 @@ fun ChargedChannel.effectiveEnergy(
     val e1 = entranceEnergy; val e0 = exitEnergy
     if (!(e1.isFinite() && e0.isFinite() && e1 > e0 && e0 >= 0 && steps > 0)) return null
     var num = 0.0; var den = 0.0
-    val h = (e1 - e0) / steps
-    for (i in 0 until steps) {
-        val eLab = e0 + (i + 0.5) * h
-        val ecm = cmEnergy(eLab)
-        val sigma = sigma(sFactor, ecm, screening)
-        val s = stopping(eLab)
-        if (!(s > 0)) continue
-        num += ecm * sigma / s; den += sigma / s
+    for (piece in integrationPieces(sFactor, e0, e1, steps)) {
+        val h = (piece.to - piece.from) / piece.steps
+        for (i in 0 until piece.steps) {
+            val eLab = piece.from + (i + 0.5) * h
+            val ecm = cmEnergy(eLab)
+            val sigma = sigma(sFactor, ecm, screening)
+            val s = stopping(eLab)
+            if (!(s > 0)) continue
+            num += ecm * sigma / s * h; den += sigma / s * h
+        }
     }
     return if (den > 0) num / den else null
 }

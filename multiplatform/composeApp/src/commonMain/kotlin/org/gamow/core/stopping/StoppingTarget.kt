@@ -137,10 +137,10 @@ class StoppingTarget(
     }
 
     companion object {
-        /** A pure element at SRIM's default density (solid, or the gas at STP). */
+        /** A pure element at SRIM's default density (solid, or the gas at STP). SRIM has no gas density for Br, I and At: solids. */
         fun element(z: Int, gas: Boolean? = null, data: SRIMData = SRIMData.shared): StoppingTarget {
             val e = data.element(z)
-            val isGas = gas ?: (z in SRIMStopping.gasElements)
+            val isGas = gas ?: (z in SRIMStopping.gasElements && e.gasDensity > 0)
             return StoppingTarget(Elements.name(z) ?: e.symbol, listOf(Component(z, 1.0, e.naturalMass)),
                 if (isGas) e.gasDensity else e.density, isGas)
         }

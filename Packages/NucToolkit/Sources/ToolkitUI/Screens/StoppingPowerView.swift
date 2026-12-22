@@ -6,22 +6,18 @@ import UniformTypeIdentifiers
 struct StoppingPowerView: View {
     @State private var focusedPlot = false
     @Environment(Workbench.self) private var workbench
-    @State private var editingSetup = false
     @State private var editingTarget = false
     @State private var selection: Double?
+    private struct RangeKey: Equatable { let ion: StoppingIon; let target: StoppingTarget; let energy: Double }
+    @State private var rangeMemo = Memo<RangeKey, StoppingCalculator.RangeRow?>()
 
     var body: some View {
         Group {
             if let calc = workbench.stoppingCalculator, let r = workbench.reaction {
                 content(calc, ionLabel: r.projectile.label)
             } else {
-                ContentUnavailableView {
-                    Label("No beam ion", systemImage: "gauge.with.dots.needle.67percent")
-                } description: {
-                    Text("The stopping tools use the projectile and beam energy of the current reaction (Z ≤ 92).")
-                } actions: {
-                    Button("Edit Setup") { editingSetup = true }.buttonStyle(.glassProminent)
-                }
+                SetupUnavailable(title: "No beam ion", symbol: "gauge.with.dots.needle.67percent",
+                                 message: "The stopping tools use the projectile and beam energy of the current reaction (Z ≤ 92).")
             }
         }
         .navigationTitle("Stopping Power")
@@ -39,7 +35,6 @@ struct StoppingPowerView: View {
                 }
             }
         }
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
         .sheet(isPresented: $editingTarget) {
             if let t = workbench.stoppingTarget { TargetSheet(initial: t) }
         }
@@ -51,7 +46,7 @@ struct StoppingPowerView: View {
         let unit = workbench.stoppingUnit
         let energy = workbench.beamEnergy
         let s = try? calc.stopping(at: energy)
-        let range = try? calc.range(at: energy)
+        let range = rangeMemo(RangeKey(ion: calc.ion, target: calc.target, energy: energy)) { try? calc.range(at: energy) }
 
         ToolList {
             Section {
@@ -81,11 +76,10 @@ struct StoppingPowerView: View {
             } header: {
                 Text("vs ion energy")
             } footer: { Group {
-                Text("Drag across the chart to read values. Log–log axes; nuclear stopping from SRIM's pair coefficients.")
+                Text("Nuclear stopping from SRIM's pair coefficients.")
             }.wrappingFooter() }
 
             Section {
-                EnergyField(title: "Beam energy", keV: $workbench.beamEnergy, unit: workbench.energyUnit)
                 if let s {
                     ValueRow(label: "Electronic", value: Fmt.significant(calc.convert(s.electronic, to: unit)), unit: unit.label)
                     ValueRow(label: "Nuclear", value: Fmt.significant(calc.convert(s.nuclear, to: unit)), unit: unit.label)
@@ -94,6 +88,7 @@ struct StoppingPowerView: View {
             } header: {
                 Text("At the beam energy")
             }
+            .sideColumn()
 
             Section {
                 if let range {
@@ -110,12 +105,14 @@ struct StoppingPowerView: View {
             } footer: { Group {
                 Text("Projected range and stragglings from the SR module's moment integration (Biersack), as SRIM tables them. Use TRIM for the shape of the range distribution.")
             }.wrappingFooter() }
+            .sideColumn()
 
             Section {
                 Text("SRIM-2013 stopping (J. F. Ziegler, M. D. Ziegler, J. P. Biersack, NIM B 268, 1818 (2010)), ported from LunaSRIM by J. Skowronski. SRIM data are free for non-commercial use.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            .sideColumn()
         }
         .groupedList()
         .scrollDismissesKeyboard(.interactively)
@@ -198,6 +195,9 @@ private struct StoppingChart: View {
         return lo...hi
     }
 
+    private struct CurveKey: Equatable { let ion: StoppingIon; let target: StoppingTarget; let unit: StoppingUnit; let domain: ClosedRange<Double> }
+    @State private var curve = Memo<CurveKey, [Point]>()
+
     private func points() -> [Point] {
         let n = 160
         let a = log(domain.lowerBound), b = log(domain.upperBound)
@@ -210,7 +210,7 @@ private struct StoppingChart: View {
     }
 
     var body: some View {
-        let pts = points()
+        let pts = curve(CurveKey(ion: calc.ion, target: calc.target, unit: unit, domain: domain), points)
         let yMax = (pts.map(\.total).max() ?? 1) * 2
         let yMin = max(yMax * 1e-4, pts.map(\.nuclear).filter { $0 > 0 }.min() ?? yMax * 1e-4)
         let probe = selection ?? beamEnergy
@@ -317,7 +317,7 @@ struct StoppingTableExport: Transferable {
             "\(Elements.symbol(z: $0.0.z) ?? "?") \($0.1) (M = \($0.0.mass) u)"
         }.joined(separator: "; ") + "\n"
         out += "# density \(t.density) g/cm3, \(t.isGas ? "gas" : "solid"), Bragg correction \(t.compoundCorrection)\n"
-        out += "# SRIM-2013 stopping (Ziegler, Ziegler, Biersack) via a port of LunaSRIM; SR-module table, ZBL nuclear stopping\n"
+        out += "# SRIM-2013 stopping (Ziegler, Ziegler, Biersack) via a port of LunaSRIM; SR-module table; nuclear stopping of this column: universal ZBL form, as in the ranges\n"
         out += "energy_keV,electronic_\(unit.csvName),nuclear_\(unit.csvName),projected_range_A,longitudinal_straggling_A,lateral_straggling_A\n"
         for r in rows {
             out += [r.energy, calculator.convert(r.electronic, to: unit), calculator.convert(r.nuclear, to: unit),

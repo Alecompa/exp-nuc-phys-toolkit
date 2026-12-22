@@ -87,6 +87,15 @@ val commonLabNuclides = listOf("3H", "7Be", "14C", "22Na", "26Al", "40K", "54Mn"
     "109Cd", "113Sn", "133Ba", "134Cs", "137Cs", "139Ce", "152Eu", "166mHo", "207Bi", "210Pb", "226Ra", "228Th", "232Th",
     "238U", "241Am", "244Cm", "252Cf")
 
+/**
+ * Whether the letters of a query such as "co", "alum", "26al m" or "26mal" name this state; `sym` and `name` in lower case.
+ * A leading isomer mark counts only next to a mass number, so that "mo" does not list oxygen isomers.
+ */
+internal fun matchesLetters(letters: String, digits: String, sym: String, name: String, state: Int): Boolean =
+    letters.isEmpty() || sym == letters || name.startsWith(letters) ||
+        (state > 0 && letters.endsWith("m") && sym == letters.dropLast(1)) ||
+        (state > 0 && digits.isNotEmpty() && letters.startsWith("m") && sym == letters.drop(1))
+
 /** Searchable chooser of radioactive states (NUBASE2020): calibration sources, common lab nuclides, then search. */
 @Composable
 fun NuclidePickerDialog(selected: String, onDismiss: () -> Unit, onPick: (NuclearState) -> Unit) {
@@ -100,9 +109,7 @@ fun NuclidePickerDialog(selected: String, onDismiss: () -> Unit, onPick: (Nuclea
             val digits = q.filter { it.isDigit() }; val letters = q.filter { it.isLetter() }
             radioactive.filter { s ->
                 val sym = (Elements.symbol(s.z) ?: "").lowercase(); val name = (Elements.name(s.z) ?: "").lowercase()
-                val letterOK = letters.isEmpty() || sym == letters || name.startsWith(letters) ||
-                    (letters.endsWith("m") && sym == letters.dropLast(1) && s.state > 0)
-                letterOK && (digits.isEmpty() || s.a.toString().startsWith(digits))
+                matchesLetters(letters, digits, sym, name, s.state) && (digits.isEmpty() || s.a.toString().startsWith(digits))
             }.sortedWith(compareBy({ it.z }, { it.a }, { it.state })).take(200)
         }
     }

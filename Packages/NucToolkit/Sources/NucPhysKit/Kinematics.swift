@@ -67,9 +67,19 @@ public struct TwoBodyKinematics: Sendable {
     /// Ejectile velocity in the CM frame.
     public var ejectileBetaCM: Double { e3Star > 0 ? pStar / e3Star : 0 }
 
+    /// Below this fraction of p*, a laboratory momentum is the rounding residue of an exact zero.
+    private static let zeroMomentum = 1e-6
+
+    /// The centre of mass is exactly as fast as a product in the CM frame (elastic scattering: always for the
+    /// target nucleus, for the projectile with equal masses). Rounding must not decide which one is faster.
+    private func matchesBeta(_ betaStar: Double) -> Bool { beta > 0 && abs(beta - betaStar) < 1e-7 * beta }
+
     /// Maximum lab angle of the ejectile (rad), or nil when every angle up to π is reachable.
+    /// Equal-mass elastic scattering: 90°.
     public var maxEjectileAngle: Double? {
-        guard isOpen, m3 > 0, beta > ejectileBetaCM else { return nil }
+        guard isOpen, m3 > 0 else { return nil }
+        if matchesBeta(ejectileBetaCM) { return .pi / 2 }
+        guard beta > ejectileBetaCM else { return nil }
         let g3 = e3Star / m3
         let c2 = (1 - (g3 * g3) / (gamma * gamma)) / (beta * beta)
         return acos(min(1, max(0, c2)).squareRoot())
@@ -77,7 +87,9 @@ public struct TwoBodyKinematics: Sendable {
 
     /// Maximum lab angle of the residual (rad), or nil when unrestricted.
     public var maxResidualAngle: Double? {
-        guard isOpen, m4 > 0, beta > pStar / e4Star else { return nil }
+        guard isOpen, m4 > 0 else { return nil }
+        if matchesBeta(pStar / e4Star) { return .pi / 2 }
+        guard beta > pStar / e4Star else { return nil }
         let g4 = e4Star / m4
         let c2 = (1 - (g4 * g4) / (gamma * gamma)) / (beta * beta)
         return acos(min(1, max(0, c2)).squareRoot())
@@ -91,12 +103,13 @@ public struct TwoBodyKinematics: Sendable {
         let px3 = pStar * s
         let e3 = gamma * (e3Star + beta * pStar * c)
         let p3 = (pz3 * pz3 + px3 * px3).squareRoot()
-        let theta3 = atan2(px3, pz3)
+        // A product at rest has no direction; its angle tends to 90° as the momentum goes to zero.
+        let theta3 = p3 < Self.zeroMomentum * pStar ? .pi / 2 : atan2(px3, pz3)
 
         let pz4 = gamma * (-pStar * c + beta * e4Star)
         let e4 = gamma * (e4Star - beta * pStar * c)
-        let theta4 = atan2(pStar * s, pz4)
         let p4 = (pz4 * pz4 + px3 * px3).squareRoot()
+        let theta4 = p4 < Self.zeroMomentum * pStar ? .pi / 2 : atan2(pStar * s, pz4)
 
         // dΩ*/dΩ = p₃² / (γ p* |p₃ − β E₃ cos θ₃|)
         let denom = gamma * pStar * abs(p3 - beta * e3 * cos(theta3))
@@ -128,7 +141,8 @@ public struct TwoBodyKinematics: Sendable {
         var momenta = [(k * beta * c + root) / a]
         if root > 0 { momenta.append((k * beta * c - root) / a) }
         var result: [KinematicSolution] = []
-        for p in momenta where p >= 0 && k + beta * p * c >= 0 {
+        // Equal-mass elastic scattering has a root p = 0 at every angle, which rounding makes slightly positive.
+        for p in momenta where p > Self.zeroMomentum * pStar && k + beta * p * c >= 0 {
             let cosStar = max(-1, min(1, (p * c / gamma - beta * e3Star) / pStar))
             if let sol = solution(cmAngle: acos(cosStar)) {
                 result.append(sol)
@@ -137,10 +151,12 @@ public struct TwoBodyKinematics: Sendable {
         return result.sorted { $0.ejectileEnergy > $1.ejectileEnergy }
     }
 
-    /// Ejectile curve sampled uniformly in CM angle — covers both branches in order.
+    /// Ejectile curve sampled uniformly in CM angle — covers both branches in order. Points where the ejectile
+    /// is at rest in the laboratory (equal masses, θ* = π) have no angle and are left out.
     public func curve(samples: Int = 181) -> [KinematicSolution] {
         guard isOpen, samples > 1 else { return [] }
         return (0..<samples).compactMap { solution(cmAngle: Double.pi * Double($0) / Double(samples - 1)) }
+            .filter { $0.ejectileMomentum >= Self.zeroMomentum * pStar }
     }
 }
 

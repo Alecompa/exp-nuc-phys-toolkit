@@ -4,7 +4,6 @@ import SwiftUI
 
 struct PenetrabilityView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var editingSetup = false
 
     private enum Side: String, CaseIterable, Identifiable {
         case entrance = "Entrance", exit = "Exit"
@@ -13,10 +12,10 @@ struct PenetrabilityView: View {
 
     @State private var side = Side.entrance
     @State private var energy = 0.0           // keV, c.m. of the chosen channel
-    @State private var l = 0
-    @State private var fixedRadius = false
-    @State private var radius = 5.0           // fm, when fixed
-    @State private var width = 1.0            // Γ, eV
+    @AppStorage("penetrability.l") private var l = 0
+    @AppStorage("penetrability.fixedRadius") private var fixedRadius = false
+    @AppStorage("penetrability.radius") private var radius = 5.0   // fm, when fixed
+    @AppStorage("penetrability.width") private var width = 1.0     // Γ, eV
     @State private var curves: [PenetrabilityCurve.Point] = []
 
     var body: some View {
@@ -24,14 +23,19 @@ struct PenetrabilityView: View {
             if let r = workbench.reaction, let c = channel(r) {
                 content(r, c)
             } else {
-                NoChargedChannelView(symbol: "wave.3.right", editingSetup: $editingSetup)
+                NoChargedChannelView(symbol: "wave.3.right")
             }
         }
         .navigationTitle("Penetrability")
         .inlineTitle()
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
         .onAppear { if energy == 0 { resetEnergy() } }
         .onChange(of: side) { resetEnergy() }
+        // The exit side may not exist for the new reaction, and the old energy belongs to the old channel.
+        .onChange(of: workbench.reaction) { side = .entrance; resetEnergy() }
+        // The energy follows the setup until another one is typed here.
+        .onChange(of: channelEnergy) { old, new in
+            if let old, let new, energy == old { energy = new }
+        }
     }
 
     private func channel(_ r: Reaction) -> ChargedChannel? {
@@ -42,10 +46,14 @@ struct PenetrabilityView: View {
     }
 
     /// The entrance c.m. energy at the reaction energy, or the exit-channel energy E + Q − Eₓ.
-    private func resetEnergy() {
-        guard let r = workbench.reaction, let e = workbench.reactionEnergyCM else { return }
+    private var channelEnergy: Double? {
+        guard let r = workbench.reaction, let e = workbench.reactionEnergyCM else { return nil }
         let value = side == .entrance ? e : e + r.qValue(residualExcitation: workbench.residualExcitation)
-        energy = max(value, 1).rounded(toPlaces: 2)
+        return max(value, 1).rounded(toPlaces: 2)
+    }
+
+    private func resetEnergy() {
+        if let e = channelEnergy { energy = e }
     }
 
     @ViewBuilder
@@ -62,7 +70,6 @@ struct PenetrabilityView: View {
         ToolList {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
-                    ReactionHeader(reaction: r, edit: { editingSetup = true }, showsBeam: false)
                     HeroNumber(value: Fmt.significant(p.penetrability), unit: "",
                                caption: "P\(Fmt.subscript(l)) for \(c.label) at \(Fmt.keV(e, digits: 4)) keV")
                     HStack(spacing: 8) {
@@ -94,6 +101,7 @@ struct PenetrabilityView: View {
             } header: {
                 Text("Channel · \(c.label)")
             }
+            .sideColumn()
 
             Section {
                 ValueRow(label: "Penetrability P\(Fmt.subscript(l))", value: Fmt.significant(p.penetrability))
@@ -119,10 +127,11 @@ struct PenetrabilityView: View {
             } footer: { Group {
                 Text("Observed (formal) widths; the R-matrix boundary-condition correction 1 + γ²dS/dE is not applied.")
             }.wrappingFooter() }
+            .sideColumn()
 
             Section {
                 PenetrabilityCurve(points: curves, energy: e, l: l)
-                    .frame(height: 250)
+                    .plotHeight(250)
                     .padding(.vertical, 8)
             } header: {
                 Text("Penetrability vs energy")

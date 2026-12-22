@@ -66,7 +66,7 @@ public enum InBeamGamma {
                                geometry: GammaGeometry = GammaGeometry()) -> InBeamLine? {
         guard r.ejectile.isPhoton else { return nil }
         let k = TwoBodyKinematics(reaction: r, beamEnergy: beamEnergy, residualExcitation: finalLevel)
-        guard k.isOpen, k.e3Star > 1 else { return nil }
+        guard beamEnergy >= 0, k.isOpen, k.e3Star > 1, k.e3Star.isFinite, k.beta.isFinite else { return nil }
         let eStar = k.e3Star
         let theta = geometry.angle * .pi / 180, open = geometry.halfOpening * .pi / 180
         let lab = GammaDoppler.meanOverCone(eStar, beta: k.beta, angle: theta, halfOpening: open)

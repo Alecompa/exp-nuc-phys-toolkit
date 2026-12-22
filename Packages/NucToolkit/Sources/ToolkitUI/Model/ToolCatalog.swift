@@ -6,6 +6,7 @@ enum Tool: String, CaseIterable, Identifiable, Hashable {
     case gamowWindow, penetrability, sFactor, resonanceStrength, reactionRate
     case gammaDoppler, yieldEstimate, beamCurrent, detector, spectrum, spectrumAnalysis, sources, decay
     case constants, units, formulas
+    case openChannels, levelScheme, angular, evaluated, talys, targets, backgrounds, simulation, facilities
 
     var id: String { rawValue }
 
@@ -33,6 +34,15 @@ enum Tool: String, CaseIterable, Identifiable, Hashable {
         case .units: "Unit Converter"
         case .formulas: "Formula Sheet"
         case .exfor: "EXFOR Cross Sections"
+        case .openChannels: "Open Channels"
+        case .levelScheme: "Level Scheme"
+        case .angular: "Angular Distributions"
+        case .evaluated: "Evaluated Data"
+        case .talys: "TALYS"
+        case .targets: "Target Library"
+        case .backgrounds: "Beam-Induced Background"
+        case .simulation: "Quick Simulation"
+        case .facilities: "Facilities"
         }
     }
 
@@ -60,6 +70,15 @@ enum Tool: String, CaseIterable, Identifiable, Hashable {
         case .units: "Energy, T₉, barns, lengths, activity"
         case .formulas: "Kinematics, astrophysics, decay, detectors"
         case .exfor: "Measured σ and S factors for the setup"
+        case .openChannels: "What the beam can do on every nucleus"
+        case .levelScheme: "ENSDF levels, γ rays, thresholds"
+        case .angular: "EXFOR dσ/dΩ, IBANDL R33 files"
+        case .evaluated: "ENDF/B-VIII.1 and ENDF-6 files"
+        case .talys: "Statistical-model cross sections"
+        case .targets: "Materials, backings, contaminants"
+        case .backgrounds: "Contaminant reactions at your energy"
+        case .simulation: "Monte Carlo of target and detector"
+        case .facilities: "Accelerators, beams, how to apply"
         }
     }
 
@@ -87,6 +106,15 @@ enum Tool: String, CaseIterable, Identifiable, Hashable {
         case .units: "arrow.left.arrow.right"
         case .formulas: "sum"
         case .exfor: "chart.dots.scatter"
+        case .openChannels: "tablecells"
+        case .levelScheme: "chart.bar.doc.horizontal"
+        case .angular: "angle"
+        case .evaluated: "books.vertical.fill"
+        case .talys: "cpu.fill"
+        case .targets: "square.stack.3d.up.fill"
+        case .backgrounds: "exclamationmark.triangle.fill"
+        case .simulation: "dice.fill"
+        case .facilities: "building.columns.fill"
         }
     }
 
@@ -114,33 +142,34 @@ enum Tool: String, CaseIterable, Identifiable, Hashable {
         case .units: .blue
         case .formulas: .indigo
         case .exfor: .mint
+        case .openChannels: .orange
+        case .levelScheme: .teal
+        case .angular: .orange
+        case .evaluated: .indigo
+        case .talys: .purple
+        case .targets: .brown
+        case .backgrounds: .red
+        case .simulation: .green
+        case .facilities: .blue
         }
     }
-}
-
-/// Tools on the roadmap (see ROADMAP.md), shown so the app's direction is visible.
-struct PlannedTool: Identifiable, Hashable {
-    let title: String
-    let symbol: String
-    let tint: Color
-    var id: String { title }
 }
 
 struct ToolSection: Identifiable {
     let title: String
     let tools: [Tool]
-    let planned: [PlannedTool]
     var id: String { title }
 }
 
 enum ToolCatalog {
     static let sections: [ToolSection] = [
-        ToolSection(title: "Reactions", tools: [.qValue, .kinematics, .exfor, .rutherford, .gammaDoppler], planned: []),
-        ToolSection(title: "Stopping & Targets", tools: [.stopping, .energyLoss], planned: []),
+        ToolSection(title: "Reaction", tools: [.qValue, .openChannels, .kinematics, .levelScheme, .rutherford, .gammaDoppler]),
+        ToolSection(title: "Cross-Section Data", tools: [.exfor, .angular, .evaluated, .talys]),
+        ToolSection(title: "Targets & Stopping", tools: [.targets, .stopping, .energyLoss, .backgrounds]),
         ToolSection(title: "Nuclear Astrophysics",
-                    tools: [.gamowWindow, .sFactor, .resonanceStrength, .reactionRate, .penetrability], planned: []),
-        ToolSection(title: "Run Planning", tools: [.yieldEstimate, .beamCurrent], planned: []),
-        ToolSection(title: "Detectors & Sources", tools: [.detector, .spectrum, .spectrumAnalysis, .sources, .decay], planned: []),
-        ToolSection(title: "Reference", tools: [.constants, .units, .formulas], planned: []),
+                    tools: [.gamowWindow, .sFactor, .resonanceStrength, .reactionRate, .penetrability]),
+        ToolSection(title: "Planning & Simulation", tools: [.yieldEstimate, .simulation, .beamCurrent, .facilities]),
+        ToolSection(title: "Detectors & Spectra", tools: [.spectrum, .spectrumAnalysis, .detector, .sources, .decay]),
+        ToolSection(title: "Reference", tools: [.constants, .units, .formulas]),
     ]
 }
