@@ -18,6 +18,7 @@ Status: `[x]` done · `[~]` in progress · `[ ]` planned
 | 5 | Data and productivity (NUBASE, ENSDF, notebook, exports, reference, Shortcuts, widget) | ✅ done (iCloud open) |
 | 5b | Experimental and evaluated reaction data (EXFOR, level-scheme diagram, rate evaluations) | 🚧 EXFOR done |
 | 5c | Other platforms: native Mac app, Kotlin Multiplatform app for Android, Linux and Windows | 🚧 Mac done; Android/desktop physics ported, screens partly |
+| 5d | Workbench: projects, planning lists, simulation, external codes | 🚧 on iOS and Mac; not in the Kotlin app |
 | 6 | Release: first TestFlight / App Store version | ⏳ next |
 | 7 | Ideas for later | 💡 open |
 
@@ -108,7 +109,8 @@ EXFOR comes from the tables the IAEA publishes as [IAEA-NDS/exfortables_py](http
 - **Pinned commit.** exfortables_py warns that its directory layout may change; the index and every table URL use
   commit `f9c2d73` (2026-09-11), so links cannot break, and cached tables never go stale. Rebuild with
   `Tools/build_exfor_index.py` (see README).
-- **Evaluated charged-particle data are not added.** The ENDF/B-VIII.1 proton sublibrary has 49 targets from the LANL
+- **Evaluated charged-particle data are downloaded, not bundled** (December 2026; first left out, then requested).
+  They serve to explore and compare, not for astrophysics: the ENDF/B-VIII.1 proton sublibrary has 49 targets from the LANL
   1996–97 evaluations, with only elastic and one lumped nonelastic cross section (no (p,γ) or (p,α)) and a
   >1 MeV application range; the α sublibrary has 5 targets. For astrophysics, rate evaluations are the useful ones.
 
@@ -118,11 +120,40 @@ EXFOR comes from the tables the IAEA publishes as [IAEA-NDS/exfortables_py](http
 - [x] Nuclide page: reaction channels on the nuclide as target; channel explorer with overlay chart, σ ↔ S,
       lab ↔ c.m., final-state filter, per-table visibility, CSV export; table page with reference and EXFOR link
 - [x] EXFOR tool for the current reaction setup; a table can become the S(E) table of the rate tool
-- [ ] Natural-element targets (`Al-0`) and angular distributions (`angle/`) from the same repository
+- [x] Angular distributions (`angle/`) from the same repository: 12 543 measurements; double-differential spectra
+      (`energy/angle/`) left out
+- [x] IBANDL: its site answers scripts with a Cloudflare challenge, so the app links to it and opens the R33 files
+      the user downloads
+- [x] ENDF/B-VIII.1 charged-particle sublibraries from the NNDC (MF3 cross sections; files that need resonance
+      reconstruction are flagged)
+- [ ] Natural-element targets (`Al-0`) of the cross-section tables
 - [ ] Ask the IAEA NDS whether their Data Explorer API can be opened to a non-commercial app
-- [ ] Drawn level-scheme diagram (levels by energy, γ arrows weighted by intensity) from the cached ENSDF data
+- [x] Drawn level-scheme diagram (levels by energy, γ arrows weighted by intensity) from the cached ENSDF data
 - [ ] Rate evaluations (STARLIB rates with uncertainty factors for light targets, licence to be checked)
 - [ ] Device test of the EXFOR screens (simulator unavailable on the development Mac at the time of writing)
+
+## Milestone 5d — Workbench
+
+- [x] Projects with run plan, beam time, cross-checks and proposal draft (PDF, Markdown, JSON)
+- [x] Quick Monte Carlo of one reaction, checked against solid angles, two-body kinematics and the yield tool
+- [x] Facility, target and beam-induced-background lists with a source for each entry (`facilities.json`,
+      `targets.json`, `beam_backgrounds.json`)
+- [x] TALYS: input writer and reader everywhere; run from the Mac app through a helper script the user installs
+      (`gamow-codes.sh`), because a sandboxed app may not start other programs
+- [ ] Composition of the implanted targets with their host (nine entries name only the implanted isotope)
+- [ ] Facility entries with weak or missing sources (access unknown for 27)
+- [ ] The new tools in the Kotlin app (it received only the bug fixes)
+- [x] Open channels on the target, layers and contaminants, with ENDF and EXFOR cross sections; overlaps of background
+      and room lines with the γ rays of the reaction; a level of the compound nucleus as resonance in the yield;
+      smallest measurable S, σ or ωγ; beam time available; proposal in LaTeX
+- [ ] Beam-induced background as a count rate, from the contaminant's amount and the EXFOR or ENDF cross section
+- [ ] Yield of a resonance of finite width, and the thick-target scan curve
+- [ ] Peak labels and a logarithmic scale in the simulated spectrum; counts in a region of a measured spectrum
+- [ ] Activation: activity of the residual during and after the irradiation
+- [ ] Logged runs against the plan: charge and counts collected, time left; a figure in the proposal
+- [ ] γ-ray energy of Yield & Beam Time at the effective energy, as in the projects (efficiency differs by 1.8 % for a
+      4 µm carbon target, 0.1 % for 100 nm)
+- [ ] Coulomb functions at extreme η (¹⁶O+²⁰⁸Pb at 1 eV takes 12 s)
 
 ## Milestone 5c — Other platforms
 

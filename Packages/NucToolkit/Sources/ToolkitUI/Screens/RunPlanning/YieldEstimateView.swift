@@ -4,7 +4,6 @@ import SwiftUI
 
 struct YieldEstimateView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var editingSetup = false
     @State private var editingTarget = false
 
     enum Source: String, CaseIterable, Identifiable {
@@ -18,6 +17,8 @@ struct YieldEstimateView: View {
     @AppStorage("yield.resonanceLab") private var resonanceLab = 0.0   // keV
     @AppStorage("yield.strength") private var strength = 1e-3          // eV
     @AppStorage("yield.gammaEnergy") private var gammaEnergy = 0.0     // keV
+    /// The E_γ last filled in by the app; while `gammaEnergy` still equals it, it follows the beam energy.
+    @AppStorage("yield.autoGamma") private var autoGamma = 0.0
     @AppStorage("yield.useCurve") private var useCurve = true
     @AppStorage("yield.efficiency") private var efficiencyPercent = 1.0
     @AppStorage("yield.branching") private var branchingPercent = 100.0
@@ -41,38 +42,66 @@ struct YieldEstimateView: View {
             if let r = workbench.reaction, let c = workbench.entranceChannel {
                 content(r, c)
             } else {
-                NoChargedChannelView(symbol: "clock.badge.checkmark.fill", editingSetup: $editingSetup)
+                NoChargedChannelView(symbol: "clock.badge.checkmark.fill")
             }
         }
         .navigationTitle("Yield & Beam Time")
         .inlineTitle()
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
         .sheet(isPresented: $editingTarget) {
             if let t = workbench.stoppingTarget { TargetSheet(initial: t) }
         }
         .onAppear(perform: followSetup)
         .onChange(of: workbench.reaction) { _, _ in followSetup() }
         .onChange(of: workbench.residualExcitation) { _, _ in followSetup() }
+        .onChange(of: automaticGamma) { _, _ in followSetup() }
     }
 
     /// E_γ and E_R follow the reaction: a value typed for another reaction would silently give the wrong efficiency.
     private func followSetup() {
         guard let r = workbench.reaction else { return }
         let key = "\(r.plainLabel)@\(workbench.residualExcitation)"
-        // First run after the update: adopt the values saved earlier instead of resetting them.
-        if inputsFor.isEmpty, gammaEnergy > 0, resonanceLab > 0 { inputsFor = key; return }
-        guard key != inputsFor || gammaEnergy <= 0 || resonanceLab <= 0 else { return }
-        inputsFor = key
-        resonanceLab = workbench.beamEnergy
-        let ex = workbench.residualExcitation
-        if r.ejectile.isPhoton, let e = workbench.reactionEnergyCM {
-            gammaEnergy = max(1, (e + r.qValue(residualExcitation: ex)).rounded(toPlaces: 1))
-        } else if ex > 0 {
-            gammaEnergy = ex.rounded(toPlaces: 1)
+        let changed = key != inputsFor
+        if changed { inputsFor = key }
+        // In the middle of the target: at the beam energy itself the resonance would sit on the surface.
+        if changed || resonanceLab <= 0 {
+            resonanceLab = workbench.stackOutcome?.target.map { (($0.energyIn + $0.energyOut) / 2).rounded(toPlaces: 1) } ?? workbench.beamEnergy
         }
+        guard changed || gammaEnergy <= 0 || abs(gammaEnergy - autoGamma) < 0.06 || autoGamma <= 0 else { return }
+        gammaEnergy = automaticGamma ?? 0
+        autoGamma = gammaEnergy
     }
 
+    /// The capture γ ray at the current beam energy, or the residual level's; nil when the reaction emits none.
+    private var automaticGamma: Double? {
+        guard let r = workbench.reaction else { return nil }
+        let ex = workbench.residualExcitation
+        if r.ejectile.isPhoton { return workbench.reactionEnergyCM.map { max(1, ($0 + r.qValue(residualExcitation: ex)).rounded(toPlaces: 1)) } }
+        return ex > 0 ? ex.rounded(toPlaces: 1) : nil
+    }
+
+    /// Everything the S-factor integral depends on; the folded groups, the background and the goal are not in it.
+    private struct EstimateKey: Equatable {
+        let source: Source, channel: ChargedChannel, model: SFactorModel, layers: [StackLayer], energy: Double, angle: Double
+        let screening: Double, abundance: Double, sigma: Double, resonance: Double, strength: Double, threshold: Double
+    }
+    @State private var estimates = Memo<EstimateKey, Estimate>()
+
     private func estimate(_ c: ChargedChannel) -> Estimate {
+        let key = EstimateKey(source: source, channel: c, model: workbench.sFactorModel, layers: workbench.allLayers,
+                              energy: workbench.beamEnergy, angle: workbench.layerAngle, screening: workbench.screeningPotential,
+                              abundance: workbench.isotopicAbundance, sigma: sigma * sigmaUnit.scale, resonance: resonanceLab, strength: strength, threshold: threshold)
+        return estimates(key) { computeEstimate(c) }
+    }
+
+    /// Laboratory threshold of the reaction to the chosen residual level, keV; 0 when exothermic.
+    private var threshold: Double {
+        workbench.reaction?.threshold(residualExcitation: workbench.residualExcitation) ?? 0
+    }
+
+    private func computeEstimate(_ c: ChargedChannel) -> Estimate {
+        if let t = workbench.stackOutcome?.target, t.energyIn <= threshold {
+            return Estimate(note: "Below the reaction threshold of \(Fmt.keV(threshold, digits: 5)) keV: no yield.")
+        }
         switch source {
         case .sFactor:
             guard let t = workbench.stackOutcome?.target else {
@@ -82,9 +111,10 @@ struct YieldEstimateView: View {
                 return Estimate(note: "The target material contains no \(workbench.reaction?.target.label ?? "target nuclei").")
             }
             let eps: (Double) -> Double = { workbench.effectiveStopping(at: $0) ?? 0 }
-            let y = c.targetYield(sFactor: workbench.sFactorModel, entranceEnergy: t.energyIn, exitEnergy: t.energyOut,
+            let exit = max(t.energyOut, threshold)   // only the part of the target above threshold contributes
+            let y = c.targetYield(sFactor: workbench.sFactorModel, entranceEnergy: t.energyIn, exitEnergy: exit,
                                   screening: workbench.screeningPotential, steps: 120, stopping: eps)
-            let eff = c.effectiveEnergy(sFactor: workbench.sFactorModel, entranceEnergy: t.energyIn, exitEnergy: t.energyOut,
+            let eff = c.effectiveEnergy(sFactor: workbench.sFactorModel, entranceEnergy: t.energyIn, exitEnergy: exit,
                                         screening: workbench.screeningPotential, steps: 120, stopping: eps)
             return Estimate(yieldPerIon: y, effectiveEnergy: eff)
         case .crossSection:
@@ -103,9 +133,10 @@ struct YieldEstimateView: View {
             guard let target = workbench.stackOutcome?.target else {
                 return Estimate(note: "The beam does not reach the target layer.")
             }
-            guard resonanceLab > target.energyOut, resonanceLab < target.energyIn else {
-                return Estimate(note: "The resonance must lie inside the target's traversed energy interval for the thick-target plateau approximation.")
+            guard resonanceLab > target.energyOut, resonanceLab < target.energyIn, resonanceLab > threshold else {
+                return Estimate(note: "The resonance must lie inside the target's traversed energy interval, above the reaction threshold, for the thick-target plateau approximation.")
             }
+            guard strength > 0 else { return Estimate(note: "Enter the resonance strength ωγ.") }
             guard let eps = workbench.effectiveStopping(at: resonanceLab) else {
                 return Estimate(note: "No stopping for the target material at E_R.")
             }
@@ -115,10 +146,52 @@ struct YieldEstimateView: View {
         }
     }
 
-    /// The detected radiation is the charged ejectile itself (no γ ray in the exit channel).
+    /// Inputs under the beam time that are the app's examples, not the user's.
+    private var doubt: String? {
+        let parts = [source == .sFactor && workbench.sFactorIsPlaceholder ? "a placeholder S factor" : nil,
+                     useCurve && !detectsParticle && workbench.efficiencyCurve.hasSameValues(as: .example) ? "the example detector" : nil].compactMap { $0 }
+        return parts.isEmpty ? nil : "Not a prediction yet: uses \(parts.joined(separator: " and "))."
+    }
+
+    /// The smallest quantity that gives the detection limit in the planned time; the counts are proportional to it.
+    private func smallest(_ factor: Double, _ est: Estimate) -> (label: String, value: String, unit: String)? {
+        guard factor.isFinite, factor > 0 else { return nil }
+        switch source {
+        case .sFactor:
+            guard let e = est.effectiveEnergy else { return nil }
+            return ("Smallest measurable S", Fmt.significant(workbench.sFactorModel.s(at: e) * factor, digits: 3), "keV b")
+        case .crossSection: return ("Smallest measurable σ", Fmt.significant(sigma * factor, digits: 3), sigmaUnit.rawValue)
+        case .resonance: return ("Smallest measurable ωγ", Fmt.significant(strength * factor, digits: 3), "eV")
+        }
+    }
+
+    /// Puts a resonance into this tool, for `workbench`'s reaction, with the beam centring it in the target.
+    static func useResonance(lab energy: Double, in workbench: Workbench, defaults: UserDefaults = .standard) {
+        guard let r = workbench.reaction else { return }
+        workbench.beamEnergy = energy
+        centre(resonance: energy, in: workbench)
+        let key = "\(r.plainLabel)@\(workbench.residualExcitation)"
+        if defaults.string(forKey: "yield.inputsFor") != key { defaults.set(0.0, forKey: "yield.gammaEnergy") }
+        // The strength belongs to another resonance.
+        if defaults.double(forKey: "yield.resonanceLab") != energy { defaults.set(0.0, forKey: "yield.strength") }
+        defaults.set(key, forKey: "yield.inputsFor")
+        defaults.set(energy, forKey: "yield.resonanceLab")
+        defaults.set(Source.resonance.rawValue, forKey: "yield.source")
+    }
+
+    /// Beam energy that puts the resonance in the middle of the target, after the entrance layers.
+    static func centre(resonance energy: Double, in workbench: Workbench) {
+        // The losses change little with energy: two rounds are enough.
+        for _ in 0..<2 {
+            guard let t = workbench.stackOutcome?.target, !t.stopped else { return }
+            workbench.beamEnergy = (energy + (workbench.beamEnergy - t.energyIn) + (t.energyIn - t.energyOut) / 2).rounded(toPlaces: 1)
+        }
+    }
+
+    /// The detected radiation is the ejectile itself, charged or a neutron: there is no γ ray in the exit channel.
     private var detectsParticle: Bool {
         guard let r = workbench.reaction, case .nuclide(let e) = r.ejectile else { return false }
-        return e.z > 0 && workbench.residualExcitation == 0
+        return e.a > 0 && workbench.residualExcitation == 0
     }
 
     private var efficiency: Double {
@@ -151,7 +224,6 @@ struct YieldEstimateView: View {
         ToolList {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
-                    ReactionHeader(reaction: r) { editingSetup = true }
                     let d = Fmt.duration(time)
                     HeroNumber(value: signal > 0 ? d.value : "—", unit: signal > 0 ? d.unit : "",
                                caption: "Beam time for \(Fmt.significant(goalPercent, digits: 3)) % statistics")
@@ -159,6 +231,9 @@ struct YieldEstimateView: View {
                         StatusBadge(text: "\(Fmt.significant(signal * 3600, digits: 3)) counts/h", symbol: "waveform", tint: .green)
                         StatusBadge(text: "S/B \(background > 0 ? Fmt.significant(signal / background, digits: 2) : "∞")",
                                     symbol: "chart.bar.fill", tint: .indigo)
+                    }
+                    if let doubt {
+                        Label(doubt, systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(.orange)
                     }
                 }
                 .padding(.vertical, 6)
@@ -194,6 +269,11 @@ struct YieldEstimateView: View {
                 case .resonance:
                     NumberField(title: "E_R (lab)", value: $resonanceLab, unit: "keV", range: 1e-3...1e6)
                     ScientificField(title: "ωγ", value: $strength, unit: "eV")
+                    if let t = workbench.stackOutcome?.target, !(resonanceLab > t.energyOut && resonanceLab < t.energyIn), resonanceLab > threshold {
+                        Button("Set the beam to centre it in the target", systemImage: "scope") {
+                            withAnimation(.smooth) { workbench.beamEnergy = resonanceLab; Self.centre(resonance: resonanceLab, in: workbench) }
+                        }
+                    }
                 }
                 DisclosureGroup {
                     Button {
@@ -227,6 +307,18 @@ struct YieldEstimateView: View {
                     Label("A measured S(E) table already contains laboratory screening; U_e = \(Fmt.significant(workbench.screeningPotential, digits: 3)) eV is applied on top.",
                           systemImage: "info.circle").foregroundStyle(.secondary).font(.callout)
                 }
+                if source == .sFactor, let t = workbench.stackOutcome?.target {
+                    let inside = workbench.resonances.filter { $0.strength > 0 && $0.energy > c.cmEnergy(lab: t.energyOut) && $0.energy < c.cmEnergy(lab: t.energyIn) }
+                    if !inside.isEmpty {
+                        Label("Not included: the narrow resonance\(inside.count == 1 ? "" : "s") of Reaction Rate at \(inside.map { Fmt.keV($0.energy) }.joined(separator: ", ")) keV (c.m.), inside the target. Use the Resonance source or Quick Simulation.",
+                              systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange).font(.callout)
+                    }
+                }
+                if source == .resonance, est.yieldPerIon != nil, let t = workbench.stackOutcome?.target {
+                    let loss = t.energyIn - t.energyOut
+                    Label("Full plateau, so an upper limit: the beam loses \(Fmt.keV(loss, digits: 3)) keV in the target, and 90 % of the plateau needs a resonance width Γ below \(Fmt.keV(loss / 6.31, digits: 2)) keV (lab), centred in the target.",
+                          systemImage: "info.circle").foregroundStyle(.secondary).font(.callout)
+                }
                 if let y = est.yieldPerIon {
                     ValueRow(label: "Yield", value: Fmt.significant(y), unit: "per ion")
                 }
@@ -248,11 +340,12 @@ struct YieldEstimateView: View {
             } header: {
                 Text("Beam")
             }
+            .sideColumn()
 
             Section {
                 if detectsParticle, case .nuclide(let e) = r.ejectile {
                     LabeledContent("Detected", value: ParticleSpectrum.particleLabel(e))
-                    NumberField(title: "Efficiency (Ω/4π)", value: $efficiencyPercent, unit: "%", range: 0...100)
+                    NumberField(title: e.z > 0 ? "Efficiency (Ω/4π)" : "Neutron detection efficiency", value: $efficiencyPercent, unit: "%", range: 0...100)
                 } else {
                     NumberField(title: "γ-ray energy", value: $gammaEnergy, unit: "keV", range: 1...1e5)
                     if let e = workbench.reactionEnergyCM, r.ejectile.isPhoton {
@@ -280,6 +373,7 @@ struct YieldEstimateView: View {
             } header: {
                 Text("Detection")
             }
+            .sideColumn()
 
             Section {
                 NumberField(title: "Background in peak", value: $backgroundPerHour, unit: "counts/h", range: 0...1e12)
@@ -290,7 +384,7 @@ struct YieldEstimateView: View {
                 ValueRow(label: "Charge needed", value: Fmt.significant(time * workbench.beamCurrent * 1e-6, digits: 3), unit: "C")
                 if signal > 0 {
                     UncertaintyChart(signal: signal, background: background, equal: equalBackground, goal: goalPercent / 100)
-                        .frame(height: 200)
+                        .plotHeight(200)
                         .padding(.vertical, 6)
                 }
                 DisclosureGroup("With a planned run time") {
@@ -299,6 +393,9 @@ struct YieldEstimateView: View {
                              note: "After the planned time")
                     ValueRow(label: "Detection limit (Currie)", value: Fmt.significant(CountingStatistics.detectionLimit(backgroundCounts: background * plannedHours * 3600, backgroundFromEqualTime: equalBackground), digits: 3),
                              unit: "counts", note: "L_D in the planned time")
+                    if signal > 0, let s = smallest(CountingStatistics.detectionLimit(backgroundCounts: background * plannedHours * 3600, backgroundFromEqualTime: equalBackground) / (signal * plannedHours * 3600), est) {
+                        ValueRow(label: s.label, value: s.value, unit: s.unit, note: "Gives L_D counts in the planned time")
+                    }
                 }
             } header: {
                 Text("Statistics")

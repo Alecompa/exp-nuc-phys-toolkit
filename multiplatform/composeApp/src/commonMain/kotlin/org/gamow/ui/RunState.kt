@@ -17,7 +17,7 @@ class RunState(private val wb: Workbench) {
     // MARK: Target material: "el:Z", "cmp:<SRIM id>", "fml:<formula>|<density g/cm³>"; null = the reaction's target element.
     var materialKey by mutableStateOf(Prefs.get("run.material"))
         private set
-    var thickness by mutableStateOf(Prefs.get("run.thickness")?.toDoubleOrNull() ?: 1000.0)     // Å
+    var thickness by mutableStateOf(Prefs.get("run.thickness")?.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 1000.0)     // Å
         private set
     var tilt by mutableStateOf(Prefs.get("run.tilt")?.toDoubleOrNull() ?: 0.0)
         private set
@@ -75,7 +75,11 @@ class RunState(private val wb: Workbench) {
 
     fun material(): StoppingTarget? = key(materialKey) ?: wb.reaction?.target?.z?.takeIf { it in 1..92 }?.let { runCatching { StoppingTarget.element(it) }.getOrNull() }
 
-    fun setMaterial(t: StoppingTarget, key: String) { materialKey = key; Prefs.put("run.material", key) }
+    /** Changes the material and keeps the thickness fixed in the user's unit (a gas cell keeps its length). */
+    fun setMaterial(t: StoppingTarget, key: String, unit: ThicknessUnit = ThicknessUnit.MICROGRAM_CM2) {
+        if (!gasOn) material()?.let { updateThickness(convertThickness(thickness, it, t, unit)) }
+        materialKey = key; Prefs.put("run.material", key)
+    }
     fun updateThickness(a: Double) { thickness = a; Prefs.put("run.thickness", "$a") }
     fun updateTilt(t: Double) { tilt = t; Prefs.put("run.tilt", "$t") }
     fun updateCurrent(i: Double) { current = i; Prefs.put("run.current", "$i") }
@@ -83,7 +87,10 @@ class RunState(private val wb: Workbench) {
 
     // MARK: Per-reaction astrophysics profile
     data class Profile(val model: SFactorModel, val resonances: List<NarrowResonance>, val screening: Double,
-                       val abundance: Double, val placeholder: Boolean)
+                       val abundance: Double, val placeholder: Boolean) {
+        /** Switching between polynomial and table sets no S(E): a placeholder stays flagged. */
+        fun withKind(kind: SFactorModel.Kind) = copy(model = model.copy(kind = kind))
+    }
 
     private var revision by mutableStateOf(0)
 
@@ -116,6 +123,10 @@ class RunState(private val wb: Workbench) {
     }.getOrNull()
 
     companion object {
+        /** Thickness (Å) in `new` with the same value in `unit` as `a` Å of `old`. */
+        fun convertThickness(a: Double, old: StoppingTarget, new: StoppingTarget, unit: ThicknessUnit): Double =
+            if (old.density > 0 && new.density > 0) unit.toAngstrom(unit.fromAngstrom(a, old), new) else a
+
         fun key(k: String?): StoppingTarget? = runCatching {
             when {
                 k == null -> null

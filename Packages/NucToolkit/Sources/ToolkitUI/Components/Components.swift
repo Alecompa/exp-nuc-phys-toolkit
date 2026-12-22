@@ -130,6 +130,8 @@ struct StatusBadge: View {
             Image(systemName: symbol)
             Text(text)
         }
+            // Badges share a row, and their values are in the rows below too.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .font(.caption.weight(.semibold))
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
@@ -147,14 +149,7 @@ struct EnergyField: View {
     var body: some View {
         LabeledContent(title) {
             HStack(spacing: 6) {
-                TextField(title, value: Binding(
-                    get: { keV / unit.scale },
-                    set: { keV = max(0, $0) * unit.scale }
-                ), format: .number.precision(.fractionLength(0...4)).grouping(.never), prompt: Text(""))
-                .multilineTextAlignment(.trailing)
-                .monospacedDigit()
-                .decimalKeyboard()
-                .rowField()
+                NumericTextField(title: title, value: Binding(get: { keV / unit.scale }, set: { keV = $0 * unit.scale }), digits: 8, width: 104)
                 Text(unit.label).foregroundStyle(.secondary)
             }
         }

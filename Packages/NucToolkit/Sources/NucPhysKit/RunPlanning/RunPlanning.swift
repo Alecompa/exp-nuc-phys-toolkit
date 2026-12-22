@@ -58,6 +58,16 @@ extension ChargedChannel {
         barn * 1e-24 * n
     }
 
+    /// Pieces of the laboratory energy range for the integrals below. A table is integrated from node to node, since
+    /// S is smooth only between its points: a uniform grid can step over a resonance.
+    func integrationPieces(_ model: SFactorModel, from e0: Double, to e1: Double, steps: Int) -> [(from: Double, to: Double, steps: Int)] {
+        guard model.kind == .table else { return [(e0, e1, steps)] }
+        let nodes = model.table.map { labEnergy(cm: $0.energy) }.filter { $0 > e0 && $0 < e1 }.sorted()
+        return zip([e0] + nodes, nodes + [e1]).filter { $0 < $1 }.map { a, b in
+            (a, b, max(2, Int((Double(steps) * (b - a) / (e1 - e0)).rounded(.up))))
+        }
+    }
+
     /// Yield of a target of finite thickness from an S factor: Y = ∫ σ(E)/ε(E) dE over the laboratory energies
     /// from `exitEnergy` to `entranceEnergy` (keV), with ε the laboratory stopping cross section per active
     /// nucleus (eV cm², a function of the laboratory energy). σ includes electron screening U_e (eV).
@@ -65,18 +75,22 @@ extension ChargedChannel {
                             screening ue: Double = 0, steps: Int = 200,
                             stopping eps: (Double) -> Double) -> Double {
         guard e1.isFinite, e0.isFinite, e1 > e0, e0 >= 0, steps > 0 else { return 0 }
-        let n = steps % 2 == 0 ? steps : steps + 1
-        let h = (e1 - e0) / Double(n)
-        var sum = 0.0
-        for i in 0...n {
-            let eLab = max(e0 + Double(i) * h, 1e-3)
-            let ecm = cmEnergy(lab: eLab)
-            let sigma = crossSection(sFactor: model.s(at: ecm), energy: ecm) * (ue > 0 ? screeningFactor(energy: ecm, potential: ue) : 1)
-            let w: Double = (i == 0 || i == n) ? 1 : (i % 2 == 1 ? 4 : 2)
-            let s = eps(eLab)
-            sum += s > 0 ? w * sigma * 1e-24 / s : 0
+        var total = 0.0
+        for piece in integrationPieces(model, from: e0, to: e1, steps: steps) {
+            let n = piece.steps % 2 == 0 ? piece.steps : piece.steps + 1
+            let h = (piece.to - piece.from) / Double(n)
+            var sum = 0.0
+            for i in 0...n {
+                let eLab = max(piece.from + Double(i) * h, 1e-3)
+                let ecm = cmEnergy(lab: eLab)
+                let sigma = crossSection(sFactor: model.s(at: ecm), energy: ecm) * (ue > 0 ? screeningFactor(energy: ecm, potential: ue) : 1)
+                let w: Double = (i == 0 || i == n) ? 1 : (i % 2 == 1 ? 4 : 2)
+                let s = eps(eLab)
+                sum += s > 0 ? w * sigma * 1e-24 / s : 0
+            }
+            total += sum * h * 1e3 / 3        // dE in eV
         }
-        return sum * h * 1e3 / 3        // dE in eV
+        return total
     }
 
     /// Yield-weighted mean centre-of-mass energy in the same target (the "effective energy").
@@ -85,14 +99,16 @@ extension ChargedChannel {
                                 stopping eps: (Double) -> Double) -> Double? {
         guard e1.isFinite, e0.isFinite, e1 > e0, e0 >= 0, steps > 0 else { return nil }
         var num = 0.0, den = 0.0
-        let h = (e1 - e0) / Double(steps)
-        for i in 0..<steps {
-            let eLab = e0 + (Double(i) + 0.5) * h
-            let ecm = cmEnergy(lab: eLab)
-            let sigma = crossSection(sFactor: model.s(at: ecm), energy: ecm) * (ue > 0 ? screeningFactor(energy: ecm, potential: ue) : 1)
-            let s = eps(eLab)
-            guard s > 0 else { continue }
-            num += ecm * sigma / s; den += sigma / s
+        for piece in integrationPieces(model, from: e0, to: e1, steps: steps) {
+            let h = (piece.to - piece.from) / Double(piece.steps)
+            for i in 0..<piece.steps {
+                let eLab = piece.from + (Double(i) + 0.5) * h
+                let ecm = cmEnergy(lab: eLab)
+                let sigma = crossSection(sFactor: model.s(at: ecm), energy: ecm) * (ue > 0 ? screeningFactor(energy: ecm, potential: ue) : 1)
+                let s = eps(eLab)
+                guard s > 0 else { continue }
+                num += ecm * sigma / s * h; den += sigma / s * h
+            }
         }
         return den > 0 ? num / den : nil
     }

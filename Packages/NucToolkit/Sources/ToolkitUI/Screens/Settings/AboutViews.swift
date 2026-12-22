@@ -73,6 +73,14 @@ struct LicencesView: View {
               detail: "N. Otuka et al., Nucl. Data Sheets 120, 272 (2014). Tables from IAEA-NDS/exfortables_py (S. Okumura, G. Schnabel, A. Koning, IAEA)",
               licence: "exfortables_py and the index of it bundled in Gamow: Creative Commons Attribution-ShareAlike 4.0. Cite the original measurement shown with each table.",
               url: "https://doi.org/10.1016/j.nds.2014.07.065"),
+        .init(name: "ENDF/B-VIII.1 charged-particle evaluations",
+              detail: "G. P. A. Nobre et al., Nucl. Data Sheets (2026); downloaded from the National Nuclear Data Center, Brookhaven",
+              licence: "Public nuclear data. Cite the ENDF/B release when used.",
+              url: "https://doi.org/10.1016/j.nds.2026.04.001"),
+        .init(name: "TALYS",
+              detail: "A. Koning, S. Hilaire, S. Goriely, Eur. Phys. J. A 59, 131 (2023)",
+              licence: "Not part of Gamow: the Mac app can run a copy that you install (MIT License).",
+              url: "https://doi.org/10.1140/epja/s10050-023-01034-3"),
         .init(name: "SRIM-2013 stopping powers",
               detail: "J. F. Ziegler, M. D. Ziegler, J. P. Biersack, Nucl. Instrum. Methods B 268, 1818 (2010)",
               licence: "SRIM is free for non-commercial use. For this reason Gamow is, and stays, free.",
@@ -124,7 +132,7 @@ struct PrivacyView: View {
             Section {
                 Label("No account, no tracking, no analytics, no ads.", systemImage: "hand.raised.fill")
                 Label("Your inputs, sources and notebook stay on this device.", systemImage: "iphone")
-                Label("Network requests go to the IAEA Nuclear Data Section, for the level scheme of the nuclide you open, and to GitHub, for the EXFOR tables of the reaction you open. They contain the nuclide or table name and nothing about you.", systemImage: "network")
+                Label("Network requests go to the IAEA Nuclear Data Section, for the level scheme of the nuclide you open, to GitHub, for the EXFOR tables you open, and to the National Nuclear Data Center (Brookhaven), when you download an ENDF/B library. They contain the nuclide, table or library name and nothing about you.", systemImage: "network")
                 Label("Files you export leave the device only through the share sheet, when you choose.", systemImage: "square.and.arrow.up")
             }
             .labelStyle(PrivacyLabelStyle())

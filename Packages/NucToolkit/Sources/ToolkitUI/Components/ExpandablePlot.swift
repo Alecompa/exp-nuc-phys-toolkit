@@ -7,7 +7,7 @@ struct ExpandablePlot<Content: View>: View {
     @State private var expanded = false
     var body: some View {
         VStack(alignment: .leading) {
-            content().frame(height: 260)
+            content().plotHeight(260)
             Button("Expand plot", systemImage: "arrow.up.left.and.arrow.down.right") { expanded = true }
                 .font(.subheadline)
         }

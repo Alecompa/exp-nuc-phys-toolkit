@@ -41,7 +41,7 @@ public struct StoppingTarget: Hashable, Sendable, Codable {
 
         /// Recover isotope tags from older saved targets when their mass differs clearly from natural mass.
         public var isotopeMassNumber: Int? {
-            massNumber ?? (abs(mass - SRIMData.shared.element(z).naturalMass) > 0.5 ? Int(mass.rounded()) : nil)
+            massNumber ?? (abs(mass - SRIMData.shared.element(z).naturalMass) > 0.5 ? Int(exactly: mass.rounded()) : nil)
         }
     }
 
@@ -52,6 +52,10 @@ public struct StoppingTarget: Hashable, Sendable, Codable {
     public var isGas: Bool
     /// Bragg-rule (compound) correction factor; 1 = none.
     public var compoundCorrection: Double
+    /// Gas temperature (K) and atoms per molecule behind a density set from a pressure; nil for the defaults
+    /// (`GasTarget`), so that a target nobody changed stays equal to the library's. They do not enter the stopping.
+    public private(set) var gasTemperature: Double? = nil
+    public private(set) var atomsPerMolecule: Double? = nil
 
     public init(name: String, components: [Component], density: Double, isGas: Bool = false, compoundCorrection: Double = 1) {
         self.name = name
@@ -61,10 +65,19 @@ public struct StoppingTarget: Hashable, Sendable, Codable {
         self.compoundCorrection = compoundCorrection
     }
 
-    /// A pure element at SRIM's default density (solid, or the gas at STP).
+    /// The target with the temperature (K) and molecule size its gas density was set with.
+    public func with(gasTemperature t: Double, atomsPerMolecule n: Double) -> StoppingTarget {
+        var out = self
+        out.gasTemperature = isGas && t != GasTarget.defaultTemperature ? t : nil
+        out.atomsPerMolecule = isGas && n != GasTarget.defaultAtomsPerMolecule(self) ? n : nil
+        return out
+    }
+
+    /// A pure element at SRIM's default density (solid, or the gas at STP). SRIM has no gas density for Br, I and
+    /// At: they are taken as solids.
     public static func element(_ z: Int, gas: Bool? = nil, data: SRIMData = .shared) -> StoppingTarget {
         let e = data.element(z)
-        let isGas = gas ?? (SRIMStopping.gasElements.contains(z))
+        let isGas = gas ?? (SRIMStopping.gasElements.contains(z) && e.gasDensity > 0)
         return StoppingTarget(name: Elements.name(z: z) ?? e.symbol,
                               components: [Component(z: z, stoichiometry: 1, mass: e.naturalMass)],
                               density: isGas ? e.gasDensity : e.density, isGas: isGas)

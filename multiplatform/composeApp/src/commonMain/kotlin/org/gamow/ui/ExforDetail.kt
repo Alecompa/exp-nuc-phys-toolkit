@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.gamow.core.ChargedChannel
 import org.gamow.core.astro.SFactorModel
+import org.gamow.core.astro.isUsableAsSFactor
 import org.gamow.core.exfor.ExforDataset
 import org.gamow.core.exfor.ExforTable
 
@@ -59,7 +60,8 @@ fun ExforDatasetDetail(wb: Workbench, dataset: ExforDataset, table: ExforTable, 
         }
     }
 
-    if (entrance != null && table.points.count { it.energy > 0 } >= 2) {
+    // Upper limits are no S(E): the rate screen could not tell them from measured values.
+    if (entrance != null && table.isUsableAsSFactor) {
         SectionCard(footer = "Replaces the S-factor model of ${wb.reaction?.label ?: "the setup reaction"} with these points as a table " +
             "(S at c.m. energies, interpolated in ln S, constant beyond the ends). The data are used as measured: no fit, and " +
             "measured data include electron screening (no correction applied).") {

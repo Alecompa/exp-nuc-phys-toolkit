@@ -29,7 +29,7 @@ class ExperimentImportTest {
         // Every key the Android snapshot writes exists in the iOS format.
         @Suppress("UNCHECKED_CAST") val iosKeys = (MiniJson.parse(ios) as Map<String, Any?>).keys
         val written = listOf("version", "reactionText", "beamEnergy", "residualExcitation", "layerThickness", "layerAngle", "temperatureT9",
-            "screeningPotential", "isotopicAbundance", "beamCurrent", "chargeState", "channelRadiusR0", "sFactorModel", "resonances")
+            "screeningPotential", "isotopicAbundance", "sFactorIsPlaceholder", "beamCurrent", "chargeState", "channelRadiusR0", "sFactorModel", "resonances")
         assertTrue(iosKeys.containsAll(written), "missing in iOS: ${written - iosKeys}")
     }
 }

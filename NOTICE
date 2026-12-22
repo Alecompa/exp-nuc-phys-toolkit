@@ -14,9 +14,9 @@ Third-party data and code are not covered by the licence above and keep their ow
     provided that this notice is preserved.
 - AME2020, NUBASE2020 and ENSDF/IAEA LiveChart data: published nuclear-data evaluations;
   cite the original references when you use them.
-- Packages/NucToolkit/Sources/NucPhysKit/Resources/exfor_index.deflate is a list of the file names in
+- Packages/NucToolkit/Sources/NucPhysKit/Resources/exfor_index.deflate and exfor_angle_index.deflate are lists of the file names in
   IAEA-NDS/exfortables_py (EXFOR tables by the IAEA Nuclear Data Section; S. Okumura, G. Schnabel, A. Koning),
-  and the test fixtures exfor_*.txt are three of its tables. They are distributed under the Creative Commons
+  and the test fixtures exfor_*.txt are four of its tables. They are distributed under the Creative Commons
   Attribution-ShareAlike 4.0 licence (https://creativecommons.org/licenses/by-sa/4.0/), like the source.
   Cite EXFOR (N. Otuka et al., Nucl. Data Sheets 120, 272 (2014)) and the original measurement.
 
@@ -27,3 +27,9 @@ Public-domain US government data; https://physics.nist.gov/PhysRefData/XrayMassC
 Pair-production cross sections (Data/NIST/xcom and pair_production.json):
 M. J. Berger et al., XCOM: Photon Cross Sections Database, NIST Standard Reference Database 8.
 Public-domain US government data; https://physics.nist.gov/PhysRefData/Xcom/html/xcom1.html
+
+ENDF/B-VIII.1 (test fixture endf_b81_deuterons.tar.gz, downloaded unchanged from the National Nuclear Data Center):
+Cite G. P. A. Nobre et al., https://doi.org/10.1016/j.nds.2026.04.001.
+
+facilities.json, targets.json and beam_backgrounds.json were compiled for this app from the pages and papers cited in
+each entry. Facility data change: confirm them with the facility.

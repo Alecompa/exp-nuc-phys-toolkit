@@ -6,11 +6,7 @@ import UniformTypeIdentifiers
 /// Imports a measured spectrum, finds its peaks, calibrates it against known lines and names the peaks.
 struct SpectrumAnalysisView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var spectrum: MeasuredSpectrum?
-    /// Changes on every import, so a new file with the same name and size is searched again.
-    @State private var generation = UUID()
     @State private var importing = false
-    @State private var importError: String?
 
     @AppStorage("analysis.fwhm") private var fwhmChannels = 6.0
     @AppStorage("analysis.threshold") private var threshold = 5.0
@@ -20,25 +16,25 @@ struct SpectrumAnalysisView: View {
     @AppStorage("analysis.quadratic") private var quadratic = false
     @AppStorage("analysis.log") private var logScale = true
 
-    @State private var peaks: [FoundPeak] = []
-    @State private var calibration: EnergyCalibration?
-    @State private var result: CalibrationResult?
-    @State private var calibrationNote: String?
-    @State private var zoom: ClosedRange<Double>?
-    @State private var selection: Double?
+    private var session: SpectrumSession { workbench.spectrumSession }
+    private var spectrum: MeasuredSpectrum? { session.spectrum }
+    private var peaks: [FoundPeak] { session.peaks }
+    private var calibration: EnergyCalibration? { session.calibration }
+    private var zoom: ClosedRange<Double>? { session.zoom }
 
     var body: some View {
+        let importError = session.importError
         ToolList {
             if let spectrum {
                 Section {
-                    chart(spectrum)
-                    readout(spectrum)
+                    MeasuredChart(session: session, spectrum: spectrum, logScale: logScale)
+                    ChannelReadout(session: session, spectrum: spectrum)
                     HStack {
                         Button { zoomBy(0.5) } label: { Image(systemName: "plus.magnifyingglass") }.accessibilityLabel("Zoom in")
                         Button { zoomBy(2) } label: { Image(systemName: "minus.magnifyingglass") }.accessibilityLabel("Zoom out")
                         Button { pan(-0.5) } label: { Image(systemName: "arrow.left") }.accessibilityLabel("Pan left")
                         Button { pan(0.5) } label: { Image(systemName: "arrow.right") }.accessibilityLabel("Pan right")
-                        Button("Reset") { zoom = nil }
+                        Button("Show the whole spectrum", systemImage: "arrow.counterclockwise") { session.zoom = nil }.labelStyle(.iconOnly).disabled(zoom == nil)
                     }
                     .buttonStyle(.bordered)
                     Toggle("Logarithmic counts", isOn: $logScale)
@@ -55,6 +51,7 @@ struct SpectrumAnalysisView: View {
                 } header: { Text("Peak search") } footer: { Group {
                     Text("Second-derivative filter matched to the FWHM (Mariscotti) on the raw counts; areas above a SNIP background. Set the FWHM to the width of a clean peak.")
                 }.wrappingFooter() }
+                .sideColumn()
 
                 calibrationSection(spectrum)
                 peakList
@@ -67,6 +64,7 @@ struct SpectrumAnalysisView: View {
                     } actions: {
                         Button("Import Spectrum") { importing = true }.buttonStyle(.glassProminent)
                     }
+                    .frame(maxWidth: .infinity)
                 }
             }
             if let importError {
@@ -96,32 +94,22 @@ struct SpectrumAnalysisView: View {
         .task {
             let env = ProcessInfo.processInfo.environment
             guard spectrum == nil, let path = env["GAMOW_SPECTRUM_FILE"] else { return }
-            load(.success(URL(fileURLWithPath: path)))
+            session.load(URL(fileURLWithPath: path))
             guard env["GAMOW_AUTOCAL"] == "1" else { return }
             for _ in 0..<50 where peaks.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
             autoCalibrate()
         }
         #endif
-        #if os(macOS)
-        .onReceive(NotificationCenter.default.publisher(for: MacCommand.presentImporter)) { _ in importing = true }
-        .onReceive(NotificationCenter.default.publisher(for: MacCommand.loadSpectrum)) { note in
-            if let url = note.object as? URL { load(.success(url)) }
-        }
-        #endif
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data, .plainText, .commaSeparatedText, .text]) { r in
-            load(r)
+            switch r {
+            case .success(let url): session.load(url)
+            case .failure(let error): session.fail(error)
+            }
         }
-        .task(id: SearchKey(generation: generation, fwhm: fwhmChannels, threshold: threshold)) {
-            guard let counts = spectrum?.counts else { peaks = []; return }
-            let (fw, th) = (fwhmChannels, threshold)
-            do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
-            let found = await Task.detached(priority: .userInitiated) { PeakSearch.find(counts, fwhm: fw, threshold: th) }.value
-            guard !Task.isCancelled else { return }
-            peaks = found
+        .task(id: SpectrumSession.Search(generation: session.generation, fwhm: fwhmChannels, threshold: threshold)) {
+            await session.search(fwhm: fwhmChannels, threshold: threshold)
         }
     }
-
-    private struct SearchKey: Hashable { let generation: UUID; let fwhm: Double; let threshold: Double }
 
     // MARK: Reference lines
 
@@ -193,18 +181,18 @@ struct SpectrumAnalysisView: View {
             Button("Auto-calibrate", systemImage: "wand.and.stars") { autoCalibrate() }
                 .disabled(peaks.count < 2)
             if let c = s.fileCalibration {
-                Button("Use the file's calibration") { calibration = c; result = nil; calibrationNote = "From the file." }
+                Button("Use the file's calibration") { session.calibrate(c, note: "From the file.") }
             }
-            if let note = calibrationNote { Text(note).font(.footnote).foregroundStyle(.secondary) }
+            if let note = session.calibrationNote { Text(note).font(.footnote).foregroundStyle(.secondary) }
             if let calibration {
                 ValueRow(label: "Gain", value: Fmt.significant(calibration.gain, digits: 6), unit: "keV/ch")
                 ValueRow(label: "Offset", value: Fmt.significant(calibration.energy(channel: 0), digits: 5), unit: "keV")
                 if calibration.coefficients.count > 2 {
                     ValueRow(label: "Quadratic", value: Fmt.significant(calibration.coefficients[2], digits: 3), unit: "keV/ch²")
                 }
-                Button("Remove calibration", role: .destructive) { self.calibration = nil; result = nil; calibrationNote = nil }
+                Button("Remove calibration", role: .destructive) { session.calibrate(nil) }
             }
-            if let result {
+            if let result = session.result {
                 ValueRow(label: "Matched lines", value: "\(result.matches.count)", note: "RMS residual \(Fmt.significant(result.rms, digits: 2)) keV")
                 ForEach(result.matches) { m in
                     HStack {
@@ -224,23 +212,24 @@ struct SpectrumAnalysisView: View {
         } header: { Text("Energy calibration") } footer: { Group {
             Text("Every pair of strong peaks is tried against every pair of reference lines; the gain and offset that place the most (intensity-weighted) lines on peaks win, then a weighted least-squares fit refines them. Check the residuals: a wrong source selection gives a confident wrong answer.")
         }.wrappingFooter() }
+        .sideColumn()
     }
 
     private func autoCalibrate() {
         let lines = referenceLines
-        guard lines.count >= 2 else { calibrationNote = "Select at least one source or line set."; return }
+        guard lines.count >= 2 else { session.calibrationNote = "Select at least one source or line set."; return }
         if let r = AutoCalibration.calibrate(peaks: peaks, lines: lines, quadratic: quadratic) {
-            result = r; calibration = r.calibration
-            calibrationNote = nil
+            session.calibrate(r.calibration, result: r)
         } else {
-            calibrationNote = "No consistent gain found. Check the FWHM guess and the selected sources."
+            session.calibrationNote = "No consistent gain found. Check the FWHM guess and the selected sources."
         }
     }
 
     // MARK: Peaks
 
     private var peakList: some View {
-        Section {
+        let lines = identificationLines          // once for the whole list, not for every peak
+        return Section {
             ForEach(peaks) { p in
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -250,7 +239,7 @@ struct SpectrumAnalysisView: View {
                         Text("ch \(Fmt.number(p.centroid, decimals: 2)) ± \(Fmt.significant(p.centroidUncertainty, digits: 1))")
                             .font(calibration == nil ? .body : .caption).monospacedDigit()
                             .foregroundStyle(calibration == nil ? .primary : .secondary)
-                        if let id = identify(p) { Text(id).font(.caption).foregroundStyle(Color.accent) }
+                        if let id = identify(p, among: lines) { Text(id).font(.caption).foregroundStyle(Color.accent) }
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
@@ -270,11 +259,11 @@ struct SpectrumAnalysisView: View {
     private func fwhmText(_ p: FoundPeak) -> Double { calibration.map { p.fwhm * $0.gain } ?? p.fwhm }
 
     /// Nearest reference line within 1.5 FWHM (and 1 keV), or nil.
-    private func identify(_ p: FoundPeak) -> String? {
+    private func identify(_ p: FoundPeak, among lines: [CalibrationLine]) -> String? {
         guard let c = calibration else { return nil }
         let e = c.energy(channel: p.centroid)
         let tol = max(1, 1.5 * p.fwhm * c.gain)
-        let hits = identificationLines.filter { abs($0.energy - e) <= tol }.sorted { abs($0.energy - e) < abs($1.energy - e) }
+        let hits = lines.filter { abs($0.energy - e) <= tol }.sorted { abs($0.energy - e) < abs($1.energy - e) }
         guard let best = hits.first else { return nil }
         let more = hits.count > 1 ? " (+\(hits.count - 1) more)" : ""
         return "\(best.label) \(Fmt.keV(best.energy, digits: 6)) keV\(more)"
@@ -282,131 +271,31 @@ struct SpectrumAnalysisView: View {
 
     // MARK: Chart
 
-    private func x(_ ch: Double) -> Double { calibration?.energy(channel: ch) ?? ch }
-
-    /// Axis range of the whole spectrum; ordered even for a calibration with negative gain.
-    private func fullRange(_ s: MeasuredSpectrum) -> ClosedRange<Double> {
-        let a = x(0), b = x(Double(max(1, s.counts.count - 1)))
-        return a == b ? a...(a + 1) : min(a, b)...max(a, b)
-    }
-
-    private func chart(_ s: MeasuredSpectrum) -> some View {
-        let full = fullRange(s)
-        let domain = zoom ?? full
-        let pts = envelope(s.counts, domain: domain)
-        let shownPeaks = peaks.filter { domain.contains(x($0.centroid)) }
-        return Chart {
-            ForEach(pts, id: \.0) { p in
-                LineMark(x: .value("x", p.1), y: .value("Counts", logScale ? max(0.5, p.2) : p.2))
-                    .interpolationMethod(.stepCenter)
-                    .lineStyle(StrokeStyle(lineWidth: 1))
-            }
-            ForEach(shownPeaks) { p in
-                let i = min(s.counts.count - 1, max(0, Int(p.centroid.rounded())))
-                PointMark(x: .value("x", x(p.centroid)), y: .value("Counts", max(1, s.counts[i]) * (logScale ? 1.6 : 1.05)))
-                    .symbol(.triangle).symbolSize(28).foregroundStyle(Color.accent)
-            }
-            if let selection, domain.contains(selection) {
-                RuleMark(x: .value("x", selection)).foregroundStyle(.secondary)
-            }
-        }
-        .chartXScale(domain: domain)
-        .chartYScale(type: logScale ? .log : .linear)
-        .chartXSelection(value: $selection)
-        #if os(macOS)
-        .chartOverlay { proxy in
-            // Mouse hover reads the channel under the pointer.
-            Rectangle().fill(.clear).contentShape(Rectangle())
-                .onContinuousHover { phase in
-                    if case .active(let p) = phase, let v: Double = proxy.value(atX: p.x) { selection = v }
-                }
-        }
-        #endif
-        .chartPlotStyle { $0.clipped() }
-        .chartXAxisLabel(calibration == nil ? "Channel" : "Energy (keV)")
-        .chartYAxisLabel("Counts")
-        .frame(height: 280)
-        .accessibilityLabel("Measured spectrum")
-    }
-
-    private func readout(_ s: MeasuredSpectrum) -> some View {
-        let text: String = {
-            guard let selection else { return "Drag on the plot to read a channel" }
-            let ch: Double = calibration.map { $0.channel(energy: selection) } ?? selection
-            let i = min(s.counts.count - 1, max(0, Int(ch.rounded())))
-            let pos = calibration == nil ? "ch \(i)" : "\(Fmt.keV(selection, digits: 6)) keV (ch \(i))"
-            return "\(pos) · \(Fmt.significant(s.counts[i], digits: 6)) counts"
-        }()
-        return Text(text).font(.caption.monospacedDigit()).foregroundStyle(selection == nil ? .secondary : .primary)
-    }
-
-    /// Min/max per bucket so narrow peaks survive at any zoom; (index, x, counts).
-    private func envelope(_ counts: [Double], domain: ClosedRange<Double>, budget: Int = 1400) -> [(Int, Double, Double)] {
-        let c1 = calibration?.channel(energy: domain.lowerBound) ?? domain.lowerBound
-        let c2 = calibration?.channel(energy: domain.upperBound) ?? domain.upperBound
-        guard c1.isFinite, c2.isFinite else { return [] }
-        let lo = max(0, Int(floor(min(c1, c2)))), hi = min(counts.count - 1, Int(ceil(max(c1, c2))))
-        guard hi > lo else { return [] }
-        let n = hi - lo + 1
-        if n <= budget { return (lo...hi).map { ($0, x(Double($0)), counts[$0]) } }
-        let size = Int(ceil(Double(n) / Double(budget / 2)))
-        var out: [(Int, Double, Double)] = []
-        for start in stride(from: lo, through: hi, by: size) {
-            let end = min(hi, start + size - 1)
-            var a = start, b = start
-            for i in start...end {
-                if counts[i] < counts[a] { a = i }
-                if counts[i] > counts[b] { b = i }
-            }
-            for i in [a, b].sorted() where out.last?.0 != i { out.append((i, x(Double(i)), counts[i])) }
-        }
-        return out
-    }
-
     private func zoomBy(_ f: Double) {
         guard let s = spectrum else { return }
-        let full = fullRange(s)
+        let full = session.fullRange(s)
         let d = zoom ?? full
-        let centre = selection ?? (d.lowerBound + d.upperBound) / 2
+        let centre = session.selection ?? (d.lowerBound + d.upperBound) / 2
         let span = min(full.upperBound - full.lowerBound, max(10 * (calibration?.gain ?? 1), (d.upperBound - d.lowerBound) * f))
         let lo = min(max(full.lowerBound, centre - span / 2), full.upperBound - span)
-        zoom = span >= full.upperBound - full.lowerBound ? nil : lo...(lo + span)
+        session.zoom = span >= full.upperBound - full.lowerBound ? nil : lo...(lo + span)
     }
 
     private func pan(_ f: Double) {
         guard let s = spectrum, let d = zoom else { return }
-        let full = fullRange(s)
+        let full = session.fullRange(s)
         let span = d.upperBound - d.lowerBound
         let lo = min(max(full.lowerBound, d.lowerBound + f * span), full.upperBound - span)
-        zoom = lo...(lo + span)
+        session.zoom = lo...(lo + span)
     }
 
     private func zoomTo(_ p: FoundPeak) {
         let half = 8 * p.fwhm * (calibration?.gain ?? 1)
-        let c = x(p.centroid)
-        withAnimation(.smooth) { zoom = (c - half)...(c + half); selection = c }
+        let c = session.x(p.centroid)
+        withAnimation(.smooth) { session.zoom = (c - half)...(c + half); session.selection = c }
     }
 
-    // MARK: Import and export
-
-    private func load(_ r: Result<URL, Error>) {
-        importError = nil
-        do {
-            let url = try r.get()
-            let access = url.startAccessingSecurityScopedResource()
-            defer { if access { url.stopAccessingSecurityScopedResource() } }
-            let data = try Data(contentsOf: url)
-            let s = try MeasuredSpectrum.read(data, name: url.lastPathComponent)
-            spectrum = s
-            generation = UUID()
-            peaks = []
-            calibration = s.fileCalibration
-            calibrationNote = s.fileCalibration == nil ? nil : "Calibration read from the file."
-            result = nil; zoom = nil; selection = nil
-        } catch {
-            importError = error.localizedDescription
-        }
-    }
+    // MARK: Export
 
     private func summary(_ s: MeasuredSpectrum) -> String {
         var parts = ["\(s.counts.count) channels", "\(Fmt.significant(s.counts.reduce(0, +), digits: 4)) counts"]
@@ -417,12 +306,122 @@ struct SpectrumAnalysisView: View {
 
     private func peaksCSV(_ s: MeasuredSpectrum) -> String {
         var out = "# \(s.name)\nchannel,d_channel,energy_keV,fwhm_ch,area,d_area,significance,identification\n"
+        let lines = identificationLines
         for p in peaks {
             let e = calibration.map { String(format: "%.3f", $0.energy(channel: p.centroid)) } ?? ""
             out += [String(format: "%.3f", p.centroid), String(format: "%.3f", p.centroidUncertainty), e,
                     String(format: "%.2f", p.fwhm), String(format: "%.1f", p.area), String(format: "%.1f", p.areaUncertainty),
-                    String(format: "%.1f", p.significance), identify(p) ?? ""].map(NotebookEntry.csvField).joined(separator: ",") + "\n"
+                    String(format: "%.1f", p.significance), identify(p, among: lines) ?? ""].map(NotebookEntry.csvField).joined(separator: ",") + "\n"
         }
         return out
+    }
+}
+
+/// The spectrum with its peaks. The cursor is drawn by an overlay, so moving it does not redraw the channels.
+private struct MeasuredChart: View {
+    let session: SpectrumSession
+    let spectrum: MeasuredSpectrum
+    let logScale: Bool
+
+    private struct Key: Equatable { let generation: UUID; let calibration: EnergyCalibration?; let domain: ClosedRange<Double> }
+    private struct Sample { let channel: Int; let x: Double; let counts: Double }
+    @State private var samples = Memo<Key, [Sample]>()
+
+    var body: some View {
+        let domain = session.zoom ?? session.fullRange(spectrum)
+        let pts = samples(Key(generation: session.generation, calibration: session.calibration, domain: domain)) { envelope(domain) }
+        let shownPeaks = session.peaks.filter { domain.contains(session.x($0.centroid)) }
+        Chart {
+            ForEach(pts, id: \.channel) { p in
+                LineMark(x: .value("x", p.x), y: .value("Counts", logScale ? max(0.5, p.counts) : p.counts))
+                    .interpolationMethod(.stepCenter)
+                    .lineStyle(StrokeStyle(lineWidth: 1))
+            }
+            ForEach(shownPeaks) { p in
+                let i = min(spectrum.counts.count - 1, max(0, Int(p.centroid.rounded())))
+                PointMark(x: .value("x", session.x(p.centroid)), y: .value("Counts", max(1, spectrum.counts[i]) * (logScale ? 1.6 : 1.05)))
+                    .symbol(.triangle).symbolSize(28).foregroundStyle(Color.accent)
+            }
+        }
+        .chartXScale(domain: domain)
+        .chartYScale(type: logScale ? .log : .linear)
+        .chartXSelection(value: Bindable(session).selection)
+        .chartOverlay { proxy in SpectrumCursor(session: session, proxy: proxy, domain: domain) }
+        .chartPlotStyle { $0.clipped() }
+        .chartXAxisLabel(session.calibration == nil ? "Channel" : "Energy (keV)")
+        .chartYAxisLabel("Counts")
+        .plotHeight(280)
+        .accessibilityLabel("Measured spectrum")
+    }
+
+    /// Min/max per bucket so narrow peaks survive at any zoom.
+    private func envelope(_ domain: ClosedRange<Double>, budget: Int = 1400) -> [Sample] {
+        let counts = spectrum.counts
+        func sample(_ i: Int) -> Sample { Sample(channel: i, x: session.x(Double(i)), counts: counts[i]) }
+        let c1 = session.calibration?.channel(energy: domain.lowerBound) ?? domain.lowerBound
+        let c2 = session.calibration?.channel(energy: domain.upperBound) ?? domain.upperBound
+        guard c1.isFinite, c2.isFinite else { return [] }
+        let lo = max(0, Int(floor(min(c1, c2)))), hi = min(counts.count - 1, Int(ceil(max(c1, c2))))
+        guard hi > lo else { return [] }
+        let n = hi - lo + 1
+        if n <= budget { return (lo...hi).map(sample) }
+        let size = Int(ceil(Double(n) / Double(budget / 2)))
+        var out: [Sample] = []
+        for start in stride(from: lo, through: hi, by: size) {
+            let end = min(hi, start + size - 1)
+            var a = start, b = start
+            for i in start...end {
+                if counts[i] < counts[a] { a = i }
+                if counts[i] > counts[b] { b = i }
+            }
+            for i in [a, b].sorted() where out.last?.channel != i { out.append(sample(i)) }
+        }
+        return out
+    }
+}
+
+private struct SpectrumCursor: View {
+    let session: SpectrumSession
+    let proxy: ChartProxy
+    let domain: ClosedRange<Double>
+
+    var body: some View {
+        GeometryReader { geo in
+            let plot = proxy.plotFrame.map { geo[$0] } ?? .zero
+            if let s = session.selection, domain.contains(s), let x = proxy.position(forX: s) {
+                Rectangle().fill(.secondary).frame(width: 1, height: plot.height).offset(x: plot.minX + x, y: plot.minY)
+                    .allowsHitTesting(false)
+            }
+            #if os(macOS)
+            // Mouse hover reads the channel under the pointer.
+            Rectangle().fill(.clear).contentShape(Rectangle())
+                .onContinuousHover { phase in
+                    if case .active(let p) = phase, let v: Double = proxy.value(atX: p.x - plot.minX) { session.selection = v }
+                }
+            #endif
+        }
+    }
+}
+
+private struct ChannelReadout: View {
+    let session: SpectrumSession
+    let spectrum: MeasuredSpectrum
+
+    var body: some View {
+        Text(text).font(.caption.monospacedDigit()).foregroundStyle(session.selection == nil ? .secondary : .primary)
+    }
+
+    private var text: String {
+        guard let selection = session.selection else {
+            #if os(macOS)
+            return "Point at the plot to read a channel"
+            #else
+            return "Drag on the plot to read a channel"
+            #endif
+        }
+        let ch = session.calibration?.channel(energy: selection) ?? selection
+        let i = min(spectrum.counts.count - 1, max(0, ch.isFinite ? Int(ch.rounded()) : 0))
+        let pos = session.calibration == nil ? "ch \(i)" : "\(Fmt.keV(selection, digits: 6)) keV (ch \(i))"
+        return "\(pos) · \(Fmt.significant(spectrum.counts[i], digits: 6)) counts"
     }
 }

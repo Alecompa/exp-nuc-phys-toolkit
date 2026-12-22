@@ -72,7 +72,12 @@ public final class Workbench {
 
     /// Non-resonant S factor of the entrance channel.
     public var sFactorModel: SFactorModel {
-        didSet { save(sFactorModel, Keys.sModel); profileEdited(sFactor: true) }
+        didSet {
+            save(sFactorModel, Keys.sModel)
+            // Switching between polynomial and table sets no S(E): the placeholder stays flagged.
+            profileEdited(sFactor: sFactorModel.s0 != oldValue.s0 || sFactorModel.s1 != oldValue.s1
+                || sFactorModel.s2 != oldValue.s2 || sFactorModel.table != oldValue.table)
+        }
     }
     /// Narrow resonances (centre-of-mass energy, ωγ) added to the rate.
     public var resonances: [NarrowResonance] {
@@ -121,6 +126,12 @@ public final class Workbench {
         if sFactor { sFactorIsPlaceholder = false }
         profiles[key] = currentProfile
         save(profiles, Keys.profiles)
+    }
+
+    /// Marks the current reaction's S factor as placeholder or not, as saved with a setup that is being restored.
+    func restorePlaceholder(_ isPlaceholder: Bool) {
+        sFactorIsPlaceholder = isPlaceholder
+        profileEdited()
     }
 
     /// Swaps in the inputs of the newly parsed reaction.
@@ -206,6 +217,9 @@ public final class Workbench {
         defaults.set(recentReactions, forKey: Keys.recent)
     }
 
+    /// The measured spectrum open in Spectrum Analysis; it outlives the screen.
+    @ObservationIgnored public let spectrumSession = SpectrumSession()
+
     @ObservationIgnored private let defaults: UserDefaults
 
     public init(defaults: UserDefaults = .standard) {
@@ -218,7 +232,7 @@ public final class Workbench {
         customTarget = defaults.data(forKey: Keys.target).flatMap { try? JSONDecoder().decode(StoppingTarget.self, from: $0) }
         stoppingUnit = StoppingUnit(rawValue: defaults.integer(forKey: Keys.stoppingUnit)) ?? .keVPerMicron
         let x = defaults.double(forKey: Keys.thickness)
-        layerThickness = x > 0 ? x : 1000          // 100 nm
+        layerThickness = x > 0 && x.isFinite ? x : 1000          // 100 nm
         thicknessUnit = ThicknessUnit(rawValue: defaults.string(forKey: Keys.thicknessUnit) ?? "") ?? .microgramCm2
         layerAngle = defaults.double(forKey: Keys.layerAngle)
         layersBefore = Self.load(defaults, Keys.layersBefore) ?? []
@@ -245,6 +259,12 @@ public final class Workbench {
         efficiencyCurve = Self.load(defaults, Keys.efficiency) ?? .example
         sources = Self.load(defaults, Keys.sources) ?? []
         profiles = Self.load(defaults, Keys.profiles) ?? [:]
+        // Until December 2026 the first launch stored the untouched S = 1 keV b as if the user had set it.
+        if !defaults.bool(forKey: Keys.placeholdersRepaired) {
+            for (key, p) in profiles where p.sFactorModel == SFactorModel(s0: 1) { profiles[key]?.placeholder = true }
+            defaults.set(true, forKey: Keys.placeholdersRepaired)
+            save(profiles, Keys.profiles)
+        }
         recentReactions = defaults.stringArray(forKey: Keys.recent) ?? []
         savedReactions = defaults.stringArray(forKey: Keys.saved) ?? []
         // The values loaded above belong to the stored reaction (also for data saved before profiles existed).
@@ -257,11 +277,15 @@ public final class Workbench {
                 profiles[r.plainLabel] = currentProfile
             } else {
                 // Fresh install: the reaction's defaults (placeholder S(E), natural abundance), not 1.4 keV b / 100 %.
+                // Observed properties run their didSet in here too: without the flag they would count as the user's edits.
                 let p = astroProfile(for: r)
+                applyingProfile = true
+                defer { applyingProfile = false }
                 sFactorModel = p.sFactorModel; resonances = p.resonances
                 screeningPotential = p.screeningPotential; isotopicAbundance = p.isotopicAbundance
                 sFactorIsPlaceholder = true
                 profiles[r.plainLabel] = p
+                save(profiles, Keys.profiles)
             }
         }
         reparse()
@@ -276,7 +300,11 @@ public final class Workbench {
 
     private func reparse() {
         switch Self.parse(reactionText) {
-        case .success(let r): reaction = r; reactionError = nil; switchProfile(); noteRecent(r)
+        case .success(let r):
+            reaction = r; reactionError = nil; switchProfile(); noteRecent(r)
+            // A 2+ from an α run is impossible for protons.
+            let qMax = max(1, r.projectile.z)
+            if chargeState > qMax { chargeState = qMax }
         case .failure(let e): reaction = nil; reactionError = e
         }
     }
@@ -424,6 +452,7 @@ public final class Workbench {
         static let screening = "astro.screeningPotential"
         static let abundance = "astro.isotopicAbundance"
         static let profiles = "astro.profiles"
+        static let placeholdersRepaired = "astro.placeholdersRepaired"
         static let recent = "workbench.recentReactions"
         static let saved = "workbench.savedReactions"
         static let r0 = "astro.r0"

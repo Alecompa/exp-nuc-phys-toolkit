@@ -6,10 +6,9 @@ struct KinematicsView: View {
     @State private var focusedPlot = false
     @Environment(Workbench.self) private var workbench
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var angle: Double = 45 // ejectile lab angle, degrees
-    @State private var quantity: PlotQuantity = .ejectileEnergy
+    @AppStorage("kinematics.angle") private var angle = 45.0 // ejectile lab angle, degrees
+    @AppStorage("kinematics.quantity") private var quantity = PlotQuantity.ejectileEnergy
     @State private var chartSelection: Double?
-    @State private var editingSetup = false
 
     var body: some View {
         @Bindable var workbench = workbench
@@ -21,31 +20,26 @@ struct KinematicsView: View {
                                           residualExcitation: workbench.residualExcitation)
                 content(reaction: r, kin: k, unit: unit)
             } else {
-                ContentUnavailableView {
-                    Label("No valid reaction", systemImage: "arrow.triangle.branch")
-                } description: {
-                    Text(workbench.reactionError?.localizedDescription ?? "Enter a reaction first.")
-                } actions: {
-                    Button("Edit Setup") { editingSetup = true }.buttonStyle(.glassProminent)
-                }
+                SetupUnavailable(title: "No valid reaction", symbol: "arrow.triangle.branch",
+                                 message: workbench.reactionError?.localizedDescription ?? "Enter a reaction first.")
             }
         }
         .navigationTitle("Kinematics")
         .inlineTitle()
         .hidingTabBar()
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
     }
 
-    /// Full table, 0.5° steps, both branches, energies in keV.
-    static func csv(_ r: Reaction, _ k: TwoBodyKinematics, excitation ex: Double) -> String {
-        var out = "# \(r.plainLabelForFile), Ebeam = \(k.beamEnergy) keV, Ex = \(ex) keV\n"
+    /// Full table up to the largest angle, both branches, energies in keV. The steps are those of the angle control:
+    /// 0.5°, or finer when the kinematic cone is narrow (inverse kinematics).
+    static func csv(_ r: Reaction, _ k: TwoBodyKinematics, excitation ex: Double, meanInTarget: Bool = false) -> String {
+        var out = "# \(r.plainLabelForFile), \(meanInTarget ? "E (mean in target)" : "Ebeam") = \(k.beamEnergy) keV, Ex = \(ex) keV\n"
         out += "theta_lab_deg,branch,E_ejectile_keV,theta_cm_deg,E_residual_keV,theta_residual_deg,dOmegaCM_dOmegaLab\n"
         let limit = k.maxEjectileAngle.map { $0 * 180 / .pi } ?? 180
-        for i in 0...360 {
-            let deg = Double(i) * 0.5
-            guard deg <= limit + 1e-9 else { break }
+        let step = AngleControl.step(limit: limit)
+        for i in 0...Int((limit / step + 1e-9).rounded(.down)) {
+            let deg = Double(i) * step
             for (b, sol) in k.solutions(labAngle: deg * .pi / 180).enumerated() {
-                out += [String(format: "%.1f", deg), b == 0 ? "high" : "low",
+                out += [String(format: "%.2f", deg), b == 0 ? "high" : "low",
                         String(format: "%.4f", sol.ejectileEnergy), String(format: "%.4f", sol.thetaCM * 180 / .pi),
                         String(format: "%.4f", sol.residualEnergy), String(format: "%.4f", sol.residualAngle * 180 / .pi),
                         String(format: "%.6g", sol.jacobian)].joined(separator: ",") + "\n"
@@ -63,7 +57,6 @@ struct KinematicsView: View {
         ToolList {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
-                    ReactionHeader(reaction: r, edit: { editingSetup = true }, showsBeam: false)
                     if let first = solutions.first {
                         HeroNumber(
                             value: Fmt.energy(first.ejectileEnergy, unit: unit, decimals: unit == .keV ? 2 : 5),
@@ -93,9 +86,7 @@ struct KinematicsView: View {
                     }.padding(.vertical, 6)
                 } header: {
                     Text("vs \(ejectileName) lab angle")
-                } footer: { Group {
-                    Text("Drag across the chart or use the angle control to move the cursor.")
-                }.wrappingFooter() }
+                }
 
                 ForEach(Array(solutions.enumerated()), id: \.offset) { index, s in
                     Section {
@@ -109,13 +100,13 @@ struct KinematicsView: View {
                     } header: {
                         Text(solutions.count > 1 ? (index == 0 ? "High-energy branch" : "Low-energy branch") : "At \(Fmt.number(angle, decimals: AngleControl.decimals(limit: k.maxEjectileAngle?.degrees)))°")
                     }
+                    .sideColumn()
                 }
             }
 
             Section {
-                EnergyField(title: "Beam energy", keV: $workbench.beamEnergy, unit: unit)
+                ResidualLevelField(residual: r.residual, keV: $workbench.residualExcitation, unit: unit)
                 TargetEnergyToggle()
-                EnergyField(title: "Residual Eₓ", keV: $workbench.residualExcitation, unit: unit)
                 ValueRow(label: "E (c.m.)", value: Fmt.energy(k.centerOfMassEnergy, unit: unit), unit: unit.label)
                 ValueRow(label: "β of CM", value: Fmt.number(k.beta, decimals: 5))
                 if let max = k.maxEjectileAngle {
@@ -127,6 +118,7 @@ struct KinematicsView: View {
             } header: {
                 Text("Setup")
             }
+            .sideColumn()
         }
         .groupedList()
         .scrollDismissesKeyboard(.interactively)
@@ -134,7 +126,7 @@ struct KinematicsView: View {
         .toolbar {
             if k.isOpen {
                 ToolbarItem(placement: .trailingBar) {
-                    ShareLink(item: CSVFile(name: "kinematics_\(r.plainLabelForFile)_\(Int(workbench.reactionEnergy))keV", text: Self.csv(r, k, excitation: workbench.residualExcitation)),
+                    ShareLink(item: CSVFile(name: "kinematics_\(r.plainLabelForFile)_\(Int(workbench.reactionEnergy))keV", text: Self.csv(r, k, excitation: workbench.residualExcitation, meanInTarget: workbench.isUsingTargetMeanEnergy)),
                               preview: SharePreview("Kinematics table, \(r.label)", image: Image(systemName: "tablecells"))) {
                         Label("Export Table", systemImage: "tablecells")
                     }
@@ -143,8 +135,8 @@ struct KinematicsView: View {
         }
         .notebookSnapshot {
             var s = NotebookSnapshot(tool: .kinematics, title: "\(r.label) at \(Fmt.number(angle, decimals: 1))°",
-                                     subtitle: "\(Fmt.energy(workbench.reactionEnergy, unit: unit)) \(unit.label)")
-            s.add("Setup", "Beam energy", Fmt.energy(workbench.reactionEnergy, unit: unit), unit.label)
+                                     subtitle: "\(Fmt.energy(workbench.beamEnergy, unit: unit)) \(unit.label)")
+            s.addBeamEnergy(workbench, section: "Setup")
             s.add("Setup", "Residual Eₓ", Fmt.energy(workbench.residualExcitation, unit: unit), unit.label)
             s.add("Setup", "E (c.m.)", Fmt.energy(k.centerOfMassEnergy, unit: unit), unit.label)
             s.add("Setup", "\(ejectileName) lab angle", Fmt.number(angle, decimals: 2), "°")
@@ -202,6 +194,8 @@ private struct KinematicsChart: View {
     var focused = false
 
     private struct Point: Identifiable { let id: Int; let x: Double; let y: Double }
+    private struct CurveKey: Equatable { let m1, m2, m3, m4, beam: Double; let quantity: PlotQuantity; let unit: EnergyUnit }
+    @State private var curve = Memo<CurveKey, [Point]>()
 
     private func y(_ s: KinematicSolution) -> Double {
         switch quantity {
@@ -213,7 +207,10 @@ private struct KinematicsChart: View {
 
     var body: some View {
         // Sampled uniformly in θ*, so inverse-kinematics curves fold back in order.
-        let points = kin.curve(samples: 361).enumerated().map { Point(id: $0.offset, x: $0.element.ejectileAngle.degrees, y: y($0.element)) }
+        // It does not depend on the angle, so dragging the cursor does not recompute it.
+        let points = curve(CurveKey(m1: kin.m1, m2: kin.m2, m3: kin.m3, m4: kin.m4, beam: kin.beamEnergy, quantity: quantity, unit: unit)) {
+            kin.curve(samples: 361).enumerated().map { Point(id: $0.offset, x: $0.element.ejectileAngle.degrees, y: y($0.element)) }
+        }
         Chart {
             ForEach(points) { p in
                 LineMark(x: .value("θ lab", p.x), y: .value(quantity.title, p.y), series: .value("curve", "c"))
@@ -251,7 +248,21 @@ private struct KinematicsChart: View {
         }
         .chartXAxisLabel("θ lab (°)")
         .chartYAxisLabel(quantity == .cmAngle ? "θ* (°)" : "E (\(unit.label))")
+        #if os(macOS)
+        // Click or drag. `chartXSelection` follows the pointer on the Mac, and the angle is an input that a passing
+        // mouse must not change.
+        .chartOverlay { proxy in
+            GeometryReader { geo in
+                Rectangle().fill(.clear).contentShape(Rectangle())
+                    .gesture(DragGesture(minimumDistance: 0).onChanged { g in
+                        guard let plot = proxy.plotFrame else { return }
+                        selection = proxy.value(atX: g.location.x - geo[plot].minX)
+                    })
+            }
+        }
+        #else
         .chartXSelection(value: $selection)
+        #endif
         .accessibilityLabel("\(quantity.title) versus laboratory angle")
     }
 
@@ -265,6 +276,15 @@ private struct KinematicsChart: View {
 private struct AngleControl: View {
     @Binding var angle: Double
     let limit: Double?
+
+    @ViewBuilder private var slider: some View {
+        #if os(macOS)
+        // A Mac slider with a step draws a tick for each of its 360 stops.
+        Slider(value: Binding(get: { angle }, set: { angle = ($0 / step).rounded() * step }), in: 0...Self.upper(limit: limit))
+        #else
+        Slider(value: $angle, in: 0...Self.upper(limit: limit), step: step)
+        #endif
+    }
 
     var body: some View {
         HStack(spacing: 4) {
@@ -282,7 +302,7 @@ private struct AngleControl: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                Slider(value: $angle, in: 0...Self.upper(limit: limit), step: step)
+                slider
                     .controlSize(.small)
                     .accessibilityLabel("Laboratory angle")
                     .accessibilityValue("\(Fmt.number(angle, decimals: decimals)) degrees")

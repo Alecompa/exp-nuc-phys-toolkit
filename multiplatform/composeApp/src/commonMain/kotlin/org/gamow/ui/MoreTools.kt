@@ -51,7 +51,7 @@ fun RutherfordScreen(wb: Workbench, onEdit: () -> Unit) {
     val sols = ruth.at(angle.radians)
     SectionCard {
         ReactionHeader(wb, onEdit)
-        Text("Elastic ${r.projectile.reactionLabel} on ${r.target.label}", style = MaterialTheme.typography.bodyMedium)
+        Text("Elastic ${r.projectile.reactionLabel} on ${r.target.label}" + if (ruth.isIdentical) " (Mott: counts either nucleus)" else "", style = MaterialTheme.typography.bodyMedium)
         sols.firstOrNull()?.let { HeroNumber(Fmt.sig(it.crossSectionLab, 4), "b/sr", "dσ/dΩ (lab) at ${Fmt.fixed(angle, 1)}°") }
             ?: Text("No elastic ${r.projectile.reactionLabel} at ${Fmt.fixed(angle, 1)}° (beyond the maximum angle).")
         Slider(angle.toFloat(), { angle = (it * 2).roundToInt() / 2.0; Prefs.put("ruth.angle", "$angle") }, valueRange = 1f..179f)

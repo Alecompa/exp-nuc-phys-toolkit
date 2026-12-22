@@ -3,10 +3,9 @@ import SwiftUI
 
 struct BeamCurrentView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var charge = 1.0              // integrated charge, in chargeUnit
-    @State private var chargeUnit = ChargeUnit.C
-    @State private var spotDiameter = 5.0        // mm
-    @State private var editingSetup = false
+    @AppStorage("beam.charge") private var charge = 1.0            // integrated charge, in chargeUnit
+    @AppStorage("beam.chargeUnit") private var chargeUnit = ChargeUnit.C
+    @AppStorage("beam.spotDiameter") private var spotDiameter = 5.0 // mm
 
     enum ChargeUnit: String, CaseIterable, Identifiable {
         case µC, mC, C
@@ -28,7 +27,6 @@ struct BeamCurrentView: View {
         ToolList {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
-                    if let r = workbench.reaction { ReactionHeader(reaction: r) { editingSetup = true } }
                     HeroNumber(value: Fmt.significant(pps), unit: "particles/s",
                                caption: "\(Fmt.significant(workbench.beamCurrent)) µA of \(ionLabel)\(workbench.chargeState == 1 ? "" : Superscript.digits(workbench.chargeState))⁺")
                     HStack(spacing: 8) {
@@ -42,7 +40,7 @@ struct BeamCurrentView: View {
 
             Section {
                 NumberField(title: "Electrical current", value: $workbench.beamCurrent, unit: "µA", range: 1e-9...1e6)
-                Stepper(value: $workbench.chargeState, in: 1...92) {
+                Stepper(value: $workbench.chargeState, in: 1...max(1, workbench.reaction?.projectile.z ?? 92)) {
                     LabeledContent("Charge state") { Text("\(workbench.chargeState)+").monospacedDigit() }
                 }
                 LabeledContent("Particle current") {
@@ -63,7 +61,6 @@ struct BeamCurrentView: View {
             }.wrappingFooter() }
 
             Section {
-                EnergyField(title: "Beam energy", keV: $workbench.beamEnergy, unit: unit)
                 ValueRow(label: "Power on target", value: Fmt.significant(power, digits: 4), unit: "W")
                 NumberField(title: "Beam spot diameter", value: $spotDiameter, unit: "mm", range: 0.01...1000)
                 ValueRow(label: "Power density", value: Fmt.significant(power / area, digits: 3), unit: "W/cm²",
@@ -71,6 +68,7 @@ struct BeamCurrentView: View {
             } header: {
                 Text("Power")
             }
+            .sideColumn()
 
             Section {
                 LabeledContent("Integrated charge") {
@@ -95,7 +93,6 @@ struct BeamCurrentView: View {
         .keyboardDoneButton()
         .navigationTitle("Beam Current")
         .inlineTitle()
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
         .notebookSnapshot {
             var s = NotebookSnapshot(tool: .beamCurrent, title: "Beam \(ionLabel)\(workbench.chargeState)+",
                                      subtitle: "\(Fmt.significant(workbench.beamCurrent)) µA")

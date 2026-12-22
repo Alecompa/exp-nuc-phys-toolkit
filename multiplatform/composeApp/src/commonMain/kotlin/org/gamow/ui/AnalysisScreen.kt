@@ -55,7 +55,8 @@ fun AnalysisScreen(wb: Workbench) {
     val cal = st.calibration
     fun x(ch: Double) = cal?.energy(ch) ?: ch
     var logY by remember { mutableStateOf(true) }
-    var probe by remember { mutableStateOf<Double?>(null) }
+    // In x-axis units: channels or keV, so it does not survive a change of calibration.
+    var probe by remember(s, cal) { mutableStateOf<Double?>(null) }
 
     SectionCard(s.name) {
         val pts = s.counts.withIndex().map { (i, c) -> x(i.toDouble()) to if (logY) max(0.5, c) else c }

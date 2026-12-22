@@ -60,8 +60,8 @@ class SFactorModel(
             Kind.TABLE -> {
                 if (table.isEmpty()) return 0.0
                 val first = table.first(); val last = table.last()
-                if (e <= first.energy) return first.s
-                if (e >= last.energy) return last.s
+                if (e <= first.energy) return max(0.0, first.s)
+                if (e >= last.energy) return max(0.0, last.s)
                 var lo = 0; var hi = table.size - 1
                 while (hi - lo > 1) {
                     val mid = (lo + hi) / 2
@@ -69,7 +69,7 @@ class SFactorModel(
                 }
                 val a = table[lo]; val b = table[hi]
                 val t = (e - a.energy) / (b.energy - a.energy)
-                if (a.s > 0 && b.s > 0) exp(ln(a.s) + t * (ln(b.s) - ln(a.s))) else a.s + t * (b.s - a.s)
+                if (a.s > 0 && b.s > 0) exp(ln(a.s) + t * (ln(b.s) - ln(a.s))) else max(0.0, a.s + t * (b.s - a.s))
             }
         }
     }
@@ -87,24 +87,110 @@ class SFactorModel(
 
         /**
          * Parses "E S" rows (keV, keV b): separators comma, semicolon, tab or spaces; '#' starts a comment;
-         * a non-numeric first line is taken as a header. Throws [SFactorParseException].
+         * a non-numeric first line is taken as a header, whose names choose the E and S columns when it has more than
+         * these two (E, dE, S, dS). In lines with a semicolon or tab a comma is a decimal comma.
+         * Throws [SFactorParseException].
          */
         fun parseTable(text: String): List<Point> {
             val points = mutableListOf<Point>()
+            var columns: TableColumns? = null
+            var seenContent = false
             text.split(newline).filter { it.isNotEmpty() }.forEachIndexed { i, raw ->
-                val line = raw.substringBefore('#')
-                val fields = line.split(',', ';', '\t', ' ').filter { it.isNotEmpty() }
-                if (fields.isEmpty()) return@forEachIndexed
-                val e = if (fields.size >= 2) swiftDouble(fields[0]) else null
-                val s = if (fields.size >= 2) swiftDouble(fields[1]) else null
-                if (e == null || s == null) {
-                    if (points.isEmpty() && i == 0) return@forEachIndexed     // header
-                    throw SFactorParseException.BadLine(i + 1)
+                val line = raw.substringBefore('#').trim()
+                // Column units, in the header or in a commented header such as "# E (MeV)  S (MeV b)".
+                if (points.isEmpty()) wrongUnit(raw, commented = line.isEmpty())?.let { throw SFactorParseException.UnsupportedColumn(it) }
+                if (line.all { it in ",;\t " }) return@forEachIndexed
+                val isFirst = !seenContent
+                seenContent = true
+                // "100,5 1,2": decimal commas, or three or four columns? Never guess.
+                if (hasAmbiguousCommas(line)) throw SFactorParseException.BadLine(i + 1)
+                val c = columns
+                val row = if (c != null) c.row(line) else plainRow(line)
+                when {
+                    row != null -> points.add(row)
+                    isFirst -> columns = TableColumns.fromHeader(line)
+                    else -> throw SFactorParseException.BadLine(i + 1)
                 }
-                points.add(Point(e, s))
             }
             if (points.size < 2) throw SFactorParseException.TooFewPoints(points.size)
             return points.sortedBy { it.energy }
+        }
+
+        private val unitInHeader = Regex("(?<![A-Za-z])[MG]?eV(?![A-Za-z])", RegexOption.IGNORE_CASE)
+        private val unitInBrackets = Regex("[(\\[]\\s*[MG]?eV(?![A-Za-z])", RegexOption.IGNORE_CASE)
+
+        /** An energy unit other than keV in a header; in a comment only when it stands in brackets, like a column unit. */
+        private fun wrongUnit(line: String, commented: Boolean): String? =
+            (if (commented) unitInBrackets else unitInHeader).find(line)?.value?.trim('(', '[', ' ')
+
+        private val digitCommaDigit = Regex("[0-9],[0-9]")
+
+        /** A line without semicolon or tab that has both spaces and a comma between two digits. */
+        private fun hasAmbiguousCommas(line: String): Boolean =
+            ';' !in line && '\t' !in line && ' ' in line && digitCommaDigit.containsMatchIn(line)
+
+        /** The first two numbers of a line. */
+        private fun plainRow(line: String): Point? {
+            val decimalComma = ';' in line || '\t' in line
+            val fields = (if (decimalComma) line.split(';', '\t', ' ') else line.split(',', ' ')).filter { it.isNotEmpty() }
+            if (fields.size < 2) return null
+            val e = number(fields[0], decimalComma) ?: return null
+            val s = number(fields[1], decimalComma) ?: return null
+            return if (e.isFinite() && s.isFinite()) Point(e, s) else null
+        }
+
+        /** "100,<tab>1.5": a comma ending the field is not a decimal comma. */
+        private fun number(field: String, decimalComma: Boolean): Double? =
+            swiftDouble(if (decimalComma) field.removeSuffix(",").replace(',', '.') else field)
+
+        /** The columns of E and S named by a header, when they are not simply the first two; separator null = spaces. */
+        private class TableColumns(val separator: Char?, val energy: Int, val s: Int) {
+            fun row(line: String): Point? {
+                val f = cells(line, separator)
+                val decimalComma = separator != null && separator != ','
+                val e = f.getOrNull(energy)?.let { number(it, decimalComma) } ?: return null
+                val v = f.getOrNull(s)?.let { number(it, decimalComma) } ?: return null
+                return Point(e, v)
+            }
+
+            companion object {
+                private val brackets = Regex("[(\\[][^)\\]]*[)\\]]")
+
+                /** null when the first two columns are to be read. */
+                fun fromHeader(header: String): TableColumns? {
+                    val separator = listOf(';', '\t', ',').firstOrNull { it in header }
+                    // Units and arguments in brackets are no names of their own: "E (keV)", "S(E) [keV b]"; "(lab)" is kept.
+                    val text = brackets.replace(header) { if ("lab" in it.value.lowercase()) "_lab" else "" }
+                    val names = cells(text, separator)
+                    fun named(name: String, letter: Char, vararg words: String): Boolean {
+                        val n = name.lowercase()
+                        return words.any { n.startsWith(it) } || (n.firstOrNull() == letter && n.getOrNull(1)?.isLetter() != true)
+                    }
+                    val energies = names.indices.filter { named(names[it], 'e', "energy", "ecm", "elab") }
+                    val sFactors = names.indices.filter { named(names[it], 's', "sfac") }
+                    if (sFactors.isEmpty()) names.firstOrNull { n -> listOf("sig", "σ", "xs", "cross", "t9", "rate").any { n.lowercase().startsWith(it) } }
+                        ?.let { throw SFactorParseException.UnsupportedColumn(it) }
+                    val cm = energies.firstOrNull { "lab" !in names[it].lowercase() }
+                    if (cm == null && energies.isNotEmpty()) throw SFactorParseException.UnsupportedColumn(names[energies.first()])
+                    val s = sFactors.firstOrNull()
+                    if (cm == null || s == null || (cm == 0 && s == 1)) return null
+                    return TableColumns(separator, cm, s)
+                }
+
+                /** Cells of a line, empty ones included (a missing dE keeps its place); separators in quotes do not count. */
+                private fun cells(line: String, separator: Char?): List<String> {
+                    if (separator == null) return line.split(' ').filter { it.isNotEmpty() }
+                    val out = mutableListOf<String>()
+                    val cell = StringBuilder()
+                    var quoted = false
+                    for (ch in line) {
+                        if (ch == '"') quoted = !quoted
+                        else if (ch == separator && !quoted) { out.add(cell.toString()); cell.clear() }
+                        else cell.append(ch)
+                    }
+                    return (out + cell.toString()).map { it.trim() }
+                }
+            }
         }
 
         fun parseTableOrNull(text: String): List<Point>? = try { parseTable(text) } catch (_: SFactorParseException) { null }
@@ -114,6 +200,9 @@ class SFactorModel(
 sealed class SFactorParseException(override val message: String) : Exception(message) {
     class TooFewPoints(val count: Int) : SFactorParseException("Need at least 2 points (found $count).")
     class BadLine(val line: Int) : SFactorParseException("Line $line is not two numbers.")
+    /** The header names a quantity the table cannot take (σ, laboratory energies, a rate). */
+    class UnsupportedColumn(val column: String) :
+        SFactorParseException("Column $column cannot be used: the table needs S in keV b at centre-of-mass energies in keV.")
 }
 
 private val decimalNumber = Regex("[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?")
@@ -187,26 +276,35 @@ fun ChargedChannel.narrowResonanceRate(r: NarrowResonance, t9: Double): Double {
 
 /**
  * N_A⟨σv⟩ (cm³ mol⁻¹ s⁻¹) from an S factor by numerical integration:
- * N_A √(8/(πμ)) (kT)^{−3/2} ∫ S(E) exp(−2πη − E/kT) dE, Simpson's rule in ln E.
+ * N_A √(8/(πμ)) (kT)^{−3/2} ∫ S(E) exp(−2πη − E/kT) dE, Simpson's rule in ln E. The integral
+ * starts at `threshold` (keV, c.m.; 0 for an exothermic reaction). A table is integrated from node to node, since S is
+ * smooth only between its points: a uniform grid can step over a resonance.
  */
-fun ChargedChannel.rate(sFactor: SFactorModel, t9: Double, points: Int = 2000): Double {
+fun ChargedChannel.rate(sFactor: SFactorModel, t9: Double, threshold: Double = 0.0, points: Int = 2000): Double {
     val kT = ChargedChannel.kT(t9)
     val w = gamowWindow(t9)
-    val lo = max(w.peak / 200, 1e-6)
-    val hi = max(w.peak + 12 * w.width, w.peak + 60 * kT)
-    val a = ln(lo); val b = ln(hi)
-    val n = if (points % 2 == 0) points else points + 1
-    val h = (b - a) / n
+    val lo = maxOf(w.peak / 200, 1e-6, threshold)
+    val hi = maxOf(w.peak + 12 * w.width, w.peak + 60 * kT, threshold + 60 * kT)
+    val nodes = if (sFactor.kind == SFactorModel.Kind.TABLE) sFactor.table.map { it.energy }.filter { it > lo && it < hi } else emptyList()
+    val edges = (listOf(lo) + nodes + hi).map { ln(it) }
+    val span = edges.last() - edges.first()
     val sqrtEG = sqrt(gamowEnergy)
-    var sum = 0.0
-    for (i in 0..n) {
-        val e = exp(a + i * h)
-        val x = -sqrtEG / sqrt(e) - e / kT
-        val fx = if (x < -700) 0.0 else sFactor.s(e) * exp(x) * e      // dE = E d(ln E)
-        val wgt = if (i == 0 || i == n) 1.0 else if (i % 2 == 1) 4.0 else 2.0
-        sum += wgt * fx
+    var integral = 0.0                                                  // keV² b
+    for ((a, b) in edges.zipWithNext()) {
+        if (b <= a) continue
+        val m = max(4, ceil(points * (b - a) / span).toInt())
+        val n = if (m % 2 == 0) m else m + 1
+        val h = (b - a) / n
+        var sum = 0.0
+        for (i in 0..n) {
+            val e = exp(a + i * h)
+            val x = -sqrtEG / sqrt(e) - e / kT
+            val fx = if (x < -700) 0.0 else sFactor.s(e) * exp(x) * e  // dE = E d(ln E)
+            val wgt = if (i == 0 || i == n) 1.0 else if (i % 2 == 1) 4.0 else 2.0
+            sum += wgt * fx
+        }
+        integral += sum * h / 3
     }
-    val integral = sum * h / 3                                          // keV² b
     val mu = reducedMass * CGS.ATOMIC_MASS_GRAM
     val kTerg = kT * CGS.ERG
     return CGS.AVOGADRO * sqrt(8 / (PI * mu)) * kTerg.pow(-1.5) * integral * CGS.ERG * CGS.ERG * CGS.BARN
@@ -223,20 +321,37 @@ private val RATE_GRID = listOf(0.001, 0.002, 0.003, 0.004, 0.005, 0.006, 0.007, 
 
 // Rutherford scattering
 
-/** Elastic Coulomb (Rutherford) scattering of the projectile on the target, relativistic kinematics. */
+/**
+ * Elastic Coulomb (Rutherford) scattering of the projectile on the target, relativistic kinematics. Identical nuclei
+ * follow Mott's formula, which counts either of the two particles in the detector.
+ */
 class RutherfordScattering(projectile: Nuclide, target: Nuclide, beamEnergy: Double) {
     val z1: Int = projectile.z
     val z2: Int = target.z
     val kinematics = TwoBodyKinematics(projectile.kinematicMass, target.kinematicMass,
         projectile.kinematicMass, target.kinematicMass, beamEnergy)
+    /** Projectile and target are the same nuclide in its ground state (Mott scattering). */
+    val isIdentical: Boolean = projectile.z == target.z && projectile.a == target.a
+    /** Weight (−1)^{2I} 2/(2I+1) of the interference term, I the ground-state spin; 0 when I is unknown. */
+    private val interference: Double = (if (isIdentical) Nubase.nubase2020.groundState(projectile.z, projectile.a)?.spin else null)
+        ?.let { (if ((2 * it).toInt() % 2 == 0) 1 else -1) * 2 / (2 * it + 1) } ?: 0.0
+    /** Sommerfeld parameter η = Z²e²/(ħv). */
+    private val eta: Double = ChargedChannel(projectile, target).sommerfeld(kinematics.centerOfMassEnergy)
 
     /** Cross sections in b/sr. */
     data class Point(val thetaCM: Double, val energy: Double, val crossSectionCM: Double, val crossSectionLab: Double)
 
-    /** dσ/dΩ in the centre of mass, b/sr: (Z₁Z₂e²/(4E))² / sin⁴(θ/2). */
+    /**
+     * dσ/dΩ in the centre of mass, b/sr: (Z₁Z₂e²/(4E))² / sin⁴(θ/2). Identical nuclei of spin I (Mott):
+     * (Z²e²/(4E))² [sin⁻⁴(θ/2) + cos⁻⁴(θ/2) + (−1)^{2I} 2/(2I+1) cos(η ln tan²(θ/2)) / (sin²(θ/2) cos²(θ/2))].
+     */
     fun crossSectionCM(thetaCM: Double): Double {
         val a = (z1 * z2).toDouble() * PhysicalConstants.COULOMB_CONSTANT / (4 * kinematics.centerOfMassEnergy)  // fm
-        return a * a / sin(thetaCM / 2).pow(4) * 1e-2
+        if (!isIdentical) return a * a / sin(thetaCM / 2).pow(4) * 1e-2
+        val s2 = sin(thetaCM / 2).pow(2)
+        val c2 = cos(thetaCM / 2).pow(2)
+        val sum = 1 / (s2 * s2) + 1 / (c2 * c2) + interference * cos(eta * ln(s2 / c2)) / (s2 * c2)
+        return a * a * sum * 1e-2
     }
 
     /** The scattered projectile at laboratory angle `labAngle` (radians); two solutions when it is heavier than the target. */
@@ -247,3 +362,7 @@ class RutherfordScattering(projectile: Nuclide, target: Nuclide, beamEnergy: Dou
             Point(s.thetaCM, s.ejectileEnergy, cm, cm * s.jacobian)
         }
 }
+
+/** The table can serve as S(E) of the rate: at least two measured values at E > 0, not upper limits. */
+val org.gamow.core.exfor.ExforTable.isUsableAsSFactor: Boolean
+    get() = qualifier != org.gamow.core.exfor.ExforTable.Qualifier.UPPER_LIMIT && points.count { it.energy > 0 } >= 2

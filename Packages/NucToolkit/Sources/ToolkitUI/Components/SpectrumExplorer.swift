@@ -12,6 +12,7 @@ struct SpectrumExplorer: View {
     @State private var logarithmic = false
     @State private var components = true
     @State private var fullScreen = false
+    @State private var initialised = false
     @State private var roiLower = 0.0
     @State private var roiUpper = 3000.0
     private var width: Double { maximumEnergy / Double(max(1, bins.count)) }
@@ -54,7 +55,7 @@ struct SpectrumExplorer: View {
             .chartXAxisLabel("Energy (keV)")
             .chartYAxisLabel("Counts / channel")
             .chartPlotStyle { $0.clipped() }
-            .frame(height: expanded ? 420 : 260)
+            .plotHeight(expanded ? 420 : 260)
             .accessibilityLabel("Gamma spectrum")
 
             Text(selectedBin.map { "\(Fmt.keV($0.energy)) keV · \(Fmt.significant($0.total, digits: 5)) counts" } ?? "Drag on the plot to read a channel")
@@ -65,7 +66,7 @@ struct SpectrumExplorer: View {
                 Button { zoom(0.5) } label: { Image(systemName: "plus.magnifyingglass") }.accessibilityLabel("Zoom in")
                 Button { zoom(2) } label: { Image(systemName: "minus.magnifyingglass") }.accessibilityLabel("Zoom out")
                 Button { move(0.5) } label: { Image(systemName: "arrow.right") }.accessibilityLabel("Pan to higher energy")
-                Button("Reset") { lower = 0; upper = maximumEnergy; selection = nil }
+                Button { lower = 0; upper = maximumEnergy; selection = nil } label: { Image(systemName: "arrow.counterclockwise") }.accessibilityLabel("Show the whole spectrum")
                 if !expanded {
                     Button { fullScreen = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }.accessibilityLabel("Expand spectrum")
                 }
@@ -91,7 +92,8 @@ struct SpectrumExplorer: View {
                 }
             }
         }
-        .onAppear { resetRange() }
+        // The row appears again after a pushed screen or a long scroll; the zoom and the region then stay.
+        .onAppear { if !initialised { resetRange(); initialised = true } }
         .onChange(of: maximumEnergy) { _, _ in resetRange() }
         .sheet(isPresented: $fullScreen) {
             NavigationStack {

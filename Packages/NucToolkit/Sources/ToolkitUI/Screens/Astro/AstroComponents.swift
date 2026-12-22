@@ -60,6 +60,7 @@ struct TemperatureControl: View {
             } maximumValueLabel: {
                 Text("10").font(.caption2).foregroundStyle(.secondary)
             }
+            .labelsHidden()
             Menu {
                 ForEach(StellarSite.allCases) { site in
                     Button {
@@ -93,16 +94,10 @@ struct TemperatureControl: View {
 /// Placeholder when the current reaction has no charged entrance channel.
 struct NoChargedChannelView: View {
     let symbol: String
-    @Binding var editingSetup: Bool
 
     var body: some View {
-        ContentUnavailableView {
-            Label("No charged-particle channel", systemImage: symbol)
-        } description: {
-            Text("The astrophysics tools use the entrance channel of the current reaction, and both the projectile and the target must be charged.")
-        } actions: {
-            Button("Edit Setup") { editingSetup = true }.buttonStyle(.glassProminent)
-        }
+        SetupUnavailable(title: "No charged-particle channel", symbol: symbol,
+                         message: "The astrophysics tools use the entrance channel of the current reaction, and both the projectile and the target must be charged.")
     }
 }
 
@@ -112,44 +107,10 @@ struct ScientificTextField: View {
     let title: String
     @Binding var value: Double
     var allowsNegative = false
-    @State private var text = ""
-    @FocusState private var focused: Bool
 
     var body: some View {
-        TextField(title, text: $text, prompt: Text(""))
-            .multilineTextAlignment(.trailing)
-            .monospacedDigit()
-            .scientificKeyboard()
-            .rowField()
-            .focused($focused)
-            .onAppear { text = Self.format(value) }
-            .onChange(of: value) { if !focused { text = Self.format(value) } }
-            .onChange(of: text) {
-                // Only what the user types updates the value. The displayed text is rounded to 4 significant
-                // digits outside 10⁻³…10⁶, and parsing it back on appear would overwrite the exact value
-                // (e.g. 6.242e14 pps turned 100 µA into 100.0079 µA).
-                guard focused else { return }
-                if let v = Self.parse(text), allowsNegative || v >= 0 { value = v }
-            }
-            .onChange(of: focused) { if !focused { text = Self.format(value) } }
-    }
-
-    static func format(_ x: Double) -> String {
-        guard x.isFinite else { return "" }
-        if x != 0, abs(x) < 1e-3 || abs(x) >= 1e6 { return String(format: "%.4g", x).replacingOccurrences(of: "e-0", with: "e-").replacingOccurrences(of: "e+0", with: "e").replacingOccurrences(of: "e+", with: "e") }
-        return x.formatted(.number.precision(.significantDigits(1...7)).grouping(.never))
-    }
-
-    static func parse(_ s: String) -> Double? {
-        let superscripts: [Character: Character] = ["⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5",
-                                                     "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-"]
-        var t = s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
-            .replacingOccurrences(of: "\u{2212}", with: "-")
-        if let r = t.range(of: "×10") ?? t.range(of: "x10") ?? t.range(of: "*10^") {
-            let exp = String(t[r.upperBound...].map { superscripts[$0] ?? $0 }).replacingOccurrences(of: "^", with: "")
-            t = String(t[..<r.lowerBound]) + "e" + exp
-        }
-        return Double(t)
+        NumericTextField(title: title, value: $value, range: allowsNegative ? -Double.greatestFiniteMagnitude...Double.greatestFiniteMagnitude : 0...Double.greatestFiniteMagnitude,
+                         scientific: true)
     }
 }
 

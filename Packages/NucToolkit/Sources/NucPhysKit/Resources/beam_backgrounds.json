@@ -1,0 +1,760 @@
+{
+ "retrieved": "2026-12-22",
+ "backgrounds": [
+  {
+   "id": "p-19f-ag",
+   "reaction": "19F(p,ag)16O",
+   "projectile": "p",
+   "contaminant": "19F",
+   "source": "Ta backings, Viton O-rings, heat-conducting paste, fluorine-containing materials near the beam",
+   "gammas": [
+    {
+     "energyKeV": 6128.63,
+     "note": "16O 6130 level, mostly emitted at rest; photopeak plus escape peaks"
+    },
+    {
+     "energyKeV": 6915.5,
+     "note": "higher 16O level, Doppler broadened"
+    },
+    {
+     "energyKeV": 7115.15,
+     "note": "higher 16O level, Doppler broadened"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    224,
+    340,
+    489,
+    675
+   ],
+   "mitigation": "clean or etch backings and chamber surfaces, avoid fluorinated materials, stay off resonance, on/off-resonance runs, blank-backing runs",
+   "reference": "LUNA Collaboration et al., The European Physical Journal A 50, 179 (2014); resonances: 224 keV (doi:10.1140/epja/i2004-10135-4), 340 keV (doi:10.3389/fspas.2023.1325053). Resonance energies not quoted by the reference are computed from ENSDF compound-level energies and AME2020 masses.",
+   "doi": "10.1140/epja/i2014-14179-5"
+  },
+  {
+   "id": "p-19f-inel",
+   "reaction": "19F(p,p'g)19F",
+   "projectile": "p",
+   "contaminant": "19F",
+   "source": "same fluorine contamination as 19F(p,ag); important above about 1 MeV",
+   "gammas": [
+    {
+     "energyKeV": 109.9,
+     "note": "first excited state"
+    },
+    {
+     "energyKeV": 197.1,
+     "note": "second excited state"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [],
+   "mitigation": "as for 19F(p,ag)",
+   "reference": "J. Cruz et al., The European Physical Journal Plus 136, 969 (2021)",
+   "doi": "10.1140/epjp/s13360-021-01954-3"
+  },
+  {
+   "id": "p-15n-ag",
+   "reaction": "15N(p,ag)12C",
+   "projectile": "p",
+   "contaminant": "15N",
+   "source": "natural nitrogen (0.37% 15N) in targets, gas or implanted impurities",
+   "gammas": [
+    {
+     "energyKeV": 4438.94,
+     "note": "12C first excited state, Doppler broadened"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    430,
+    897
+   ],
+   "mitigation": "use nitrogen enriched in 14N, stay away from the resonances",
+   "reference": "Michele Marta et al., Physical Review C 81, 055807 (2010)",
+   "doi": "10.1103/physrevc.81.055807"
+  },
+  {
+   "id": "p-11b",
+   "reaction": "11B(p,g)12C",
+   "projectile": "p",
+   "contaminant": "11B",
+   "source": "boron in backings, collimators and residual target or chamber materials",
+   "gammas": [
+    {
+     "energyKeV": 16094.4,
+     "note": "ground-state primary at Ep = 163 keV"
+    },
+    {
+     "energyKeV": 11660.1,
+     "note": "primary to the 4439 keV level at Ep = 163 keV"
+    },
+    {
+     "energyKeV": 4438.94,
+     "note": "12C first excited state"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    163
+   ],
+   "mitigation": "pure backings, blank runs, off-resonance scans; high-energy gammas identify it",
+   "reference": "D. Bemmerer et al., The European Physical Journal A 24, 313-319 (2005); 163 keV computed from the ENSDF 16106 keV level of 12C",
+   "doi": "10.1140/epja/i2004-10135-4"
+  },
+  {
+   "id": "p-13c",
+   "reaction": "13C(p,g)14N",
+   "projectile": "p",
+   "contaminant": "13C",
+   "source": "carbon build-up on the target (natural 1.1% 13C) and carbon on collimators",
+   "gammas": [
+    {
+     "energyKeV": 8059.4,
+     "note": "ground-state primary at Ep = 551 keV; moves with beam energy"
+    },
+    {
+     "energyKeV": 2312.59,
+     "note": "14N first excited state"
+    },
+    {
+     "energyKeV": 3890.1,
+     "note": "14N 6204 level decay"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    449,
+    551,
+    1748
+   ],
+   "mitigation": "liquid-nitrogen cold trap (copper shroud) up to the target, clean vacuum",
+   "reference": "Chemseddine Ananna et al., Frontiers in Astronomy and Space Sciences 10, 1325053 (2024); 449 and 551 keV computed from ENSDF 14N levels",
+   "doi": "10.3389/fspas.2023.1325053"
+  },
+  {
+   "id": "p-12c",
+   "reaction": "12C(p,g)13N",
+   "projectile": "p",
+   "contaminant": "12C",
+   "source": "carbon build-up on the target and on apertures",
+   "gammas": [
+    {
+     "energyKeV": 2367.6,
+     "note": "ground-state primary at Ep = 460 keV; moves with beam energy"
+    },
+    {
+     "energyKeV": 511.0,
+     "note": "annihilation from 13N beta+ decay (T1/2 about 10 min)"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    460,
+    1688
+   ],
+   "mitigation": "liquid-nitrogen cold trap; off-beam counting to identify 13N activity",
+   "reference": "J. Skowronski et al., Physical Review C 107, L062801 (2023); resonance energies computed from ENSDF 13N levels",
+   "doi": "10.1103/physrevc.107.l062801"
+  },
+  {
+   "id": "p-2h",
+   "reaction": "2H(p,g)3He",
+   "projectile": "p",
+   "contaminant": "2H",
+   "source": "deuterium implanted in chamber surfaces, collimators and targets after deuterium running; water layers",
+   "gammas": [
+    {
+     "energyKeV": 5621.1,
+     "note": "single primary at Ep = 200 keV; E = Q + about 2/3 Ep, strong Doppler shift"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [],
+   "mitigation": "replace or clean chamber and collimators after deuterium runs; identify by the energy and Doppler slope with beam energy",
+   "reference": "LUNA Collaboration et al., The European Physical Journal A 50, 179 (2014)",
+   "doi": "10.1140/epja/i2014-14179-5"
+  },
+  {
+   "id": "p-14n",
+   "reaction": "14N(p,g)15O",
+   "projectile": "p",
+   "contaminant": "14N",
+   "source": "nitrogen impurities in targets, residual gas or implanted in chamber surfaces",
+   "gammas": [
+    {
+     "energyKeV": 1379.7,
+     "note": "primary to the 6176 keV level at Ep = 278 keV"
+    },
+    {
+     "energyKeV": 6174.9,
+     "note": "15O 6176 level"
+    },
+    {
+     "energyKeV": 6791.4,
+     "note": "15O 6793 level"
+    },
+    {
+     "energyKeV": 5182.0,
+     "note": "15O 5183 level"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    278,
+    1058
+   ],
+   "mitigation": "clean vacuum, avoid venting residues, stay off resonance",
+   "reference": "Michele Marta et al., Physical Review C 81, 055807 (2010)",
+   "doi": "10.1103/physrevc.81.055807"
+  },
+  {
+   "id": "p-18o",
+   "reaction": "18O(p,g)19F",
+   "projectile": "p",
+   "contaminant": "18O",
+   "source": "oxygen in oxide layers, Ta2O5 targets and residual water (0.2% 18O)",
+   "gammas": [
+    {
+     "energyKeV": 8134.7,
+     "note": "ground-state primary at Ep = 151 keV"
+    },
+    {
+     "energyKeV": 109.9,
+     "note": "19F first excited state"
+    },
+    {
+     "energyKeV": 197.1,
+     "note": "19F second excited state"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    151,
+    215,
+    274,
+    334
+   ],
+   "mitigation": "stay off the listed resonances; minimise oxide on backings",
+   "reference": "A. Best et al., Physics Letters B 797, 134900 (2019); resonance energies as quoted in doi:10.3389/fspas.2023.1325053",
+   "doi": "10.1016/j.physletb.2019.134900"
+  },
+  {
+   "id": "p-23na-pg",
+   "reaction": "23Na(p,g)24Mg",
+   "projectile": "p",
+   "contaminant": "23Na",
+   "source": "sodium from glass, salts, handling residues on targets and backings",
+   "gammas": [
+    {
+     "energyKeV": 1368.625,
+     "note": "24Mg first excited state"
+    },
+    {
+     "energyKeV": 10617.5,
+     "note": "primary to the 1369 keV level at Ep = 309 keV"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    140,
+    251,
+    309
+   ],
+   "mitigation": "clean handling of backings, stay off resonance",
+   "reference": "A. Boeltzig et al., Physics Letters B 795, 122-128 (2019); 309 keV from doi:10.3389/fspas.2023.1325053",
+   "doi": "10.1016/j.physletb.2019.05.044"
+  },
+  {
+   "id": "p-23na-pa",
+   "reaction": "23Na(p,ag)20Ne",
+   "projectile": "p",
+   "contaminant": "23Na",
+   "source": "same sodium contamination",
+   "gammas": [
+    {
+     "energyKeV": 1633.602,
+     "note": "20Ne first excited state"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    339
+   ],
+   "mitigation": "as for 23Na(p,g)",
+   "reference": "Chemseddine Ananna et al., Frontiers in Astronomy and Space Sciences 10, 1325053 (2024); 339 keV computed from the ENSDF 12017 keV level of 24Mg",
+   "doi": "10.3389/fspas.2023.1325053"
+  },
+  {
+   "id": "p-23na-inel",
+   "reaction": "23Na(p,p'g)23Na",
+   "projectile": "p",
+   "contaminant": "23Na",
+   "source": "same sodium contamination",
+   "gammas": [
+    {
+     "energyKeV": 440.5,
+     "note": "first excited state of 23Na"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [],
+   "mitigation": "as for 23Na(p,g)",
+   "reference": "Chemseddine Ananna et al., Frontiers in Astronomy and Space Sciences 10, 1325053 (2024)",
+   "doi": "10.3389/fspas.2023.1325053"
+  },
+  {
+   "id": "p-27al-pg",
+   "reaction": "27Al(p,g)28Si",
+   "projectile": "p",
+   "contaminant": "27Al",
+   "source": "aluminium apertures, holders, frames and beam-pipe parts hit by beam halo",
+   "gammas": [
+    {
+     "energyKeV": 1778.969,
+     "note": "28Si first excited state"
+    },
+    {
+     "energyKeV": 10759.9,
+     "note": "primary to the 1779 keV level at Ep = 992 keV"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    405,
+    504,
+    633,
+    992
+   ],
+   "mitigation": "line apertures with Ta, avoid Al in the beam halo, monitor the beam spot",
+   "reference": "M A Rahman et al., Pramana 8, 478-488 (1977); 992 keV: doi:10.1016/0029-554x(77)90393-7; other resonance energies computed from ENSDF 28Si levels",
+   "doi": "10.1007/bf02862903"
+  },
+  {
+   "id": "p-27al-inel",
+   "reaction": "27Al(p,p'g)27Al",
+   "projectile": "p",
+   "contaminant": "27Al",
+   "source": "aluminium hit by beam; above about 1 MeV",
+   "gammas": [
+    {
+     "energyKeV": 843.76,
+     "note": "27Al level"
+    },
+    {
+     "energyKeV": 1014.52,
+     "note": "27Al level"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [],
+   "mitigation": "as for 27Al(p,g)",
+   "reference": "R. Mateus et al., The European Physical Journal A 58, 209 (2022)",
+   "doi": "10.1140/epja/s10050-022-00861-0"
+  },
+  {
+   "id": "p-7li",
+   "reaction": "7Li(p,p'g)7Li",
+   "projectile": "p",
+   "contaminant": "7Li",
+   "source": "lithium residues from previous Li targets or salts",
+   "gammas": [
+    {
+     "energyKeV": 477.595,
+     "note": "7Li first excited state (inelastic)"
+    },
+    {
+     "energyKeV": 17619.2,
+     "note": "7Li(p,g) ground-state primary at Ep = 441 keV"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    441,
+    1024
+   ],
+   "mitigation": "dedicated holders for Li work; blank runs",
+   "reference": "Chemseddine Ananna et al., Frontiers in Astronomy and Space Sciences 10, 1325053 (2024); 7Li(p,g) resonance energies computed from ENSDF 8Be levels",
+   "doi": "10.3389/fspas.2023.1325053"
+  },
+  {
+   "id": "p-9be",
+   "reaction": "9Be(p,g)10B",
+   "projectile": "p",
+   "contaminant": "9Be",
+   "source": "beryllium windows, Be-Cu parts, residues of Be targets",
+   "gammas": [
+    {
+     "energyKeV": 7476.0,
+     "note": "ground-state primary at Ep = 992 keV"
+    },
+    {
+     "energyKeV": 718.353,
+     "note": "10B level"
+    },
+    {
+     "energyKeV": 414.1,
+     "note": "10B cascade"
+    },
+    {
+     "energyKeV": 1021.7,
+     "note": "10B cascade"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    320,
+    992,
+    1082
+   ],
+   "mitigation": "avoid Be-containing parts in the beam path",
+   "reference": "D. Zahnow et al., Nuclear Physics A 589, 95-105 (1995); resonance energies computed from ENSDF 10B levels",
+   "doi": "10.1016/0375-9474(95)00077-e"
+  },
+  {
+   "id": "p-10b",
+   "reaction": "10B(p,ag)7Be",
+   "projectile": "p",
+   "contaminant": "10B",
+   "source": "boron contamination (19.9% of natural boron)",
+   "gammas": [
+    {
+     "energyKeV": 429.07,
+     "note": "7Be first excited state"
+    },
+    {
+     "energyKeV": 477.6,
+     "note": "delayed, from 7Be decay"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [],
+   "mitigation": "as for 11B; 7Be activity accumulates in the chamber",
+   "reference": "A. Caciolli et al., The European Physical Journal A 52, 136 (2016)",
+   "doi": "10.1140/epja/i2016-16136-8"
+  },
+  {
+   "id": "p-26mg",
+   "reaction": "26Mg(p,g)27Al",
+   "projectile": "p",
+   "contaminant": "26Mg",
+   "source": "magnesium in targets, alloys and backing impurities",
+   "gammas": [
+    {
+     "energyKeV": 8596.2,
+     "note": "ground-state primary at Ep = 339 keV"
+    },
+    {
+     "energyKeV": 843.76,
+     "note": "27Al level"
+    },
+    {
+     "energyKeV": 1014.52,
+     "note": "27Al level"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [
+    339
+   ],
+   "mitigation": "Mg-free holders, off-resonance runs",
+   "reference": "B. Limata et al., Physical Review C 82, 015801 (2010); 339 keV computed from the ENSDF 8598 keV level of 27Al",
+   "doi": "10.1103/physrevc.82.015801"
+  },
+  {
+   "id": "p-7li-n",
+   "reaction": "7Li(p,n)7Be",
+   "projectile": "p",
+   "contaminant": "7Li",
+   "source": "lithium targets or residues",
+   "gammas": [
+    {
+     "energyKeV": 429.07,
+     "note": "7Be first excited state; open above Ep = 2371 keV"
+    },
+    {
+     "energyKeV": 477.6,
+     "note": "delayed, from 7Be decay"
+    }
+   ],
+   "neutronsAboveKeV": 1880.4,
+   "resonancesLabKeV": [],
+   "mitigation": "stay below threshold; neutron shielding above it",
+   "reference": "J. H. Gibbons et al., Physical Review 114, 571-580 (1959)",
+   "doi": "10.1103/physrev.114.571"
+  },
+  {
+   "id": "a-13c-n",
+   "reaction": "13C(a,n)16O",
+   "projectile": "a",
+   "contaminant": "13C",
+   "source": "carbon build-up on targets and collimators (1.1% 13C); main neutron background with alpha beams",
+   "gammas": [
+    {
+     "energyKeV": 6128.63,
+     "note": "16O 6130 level, only above Ea = 5119 keV"
+    }
+   ],
+   "neutronsAboveKeV": 0,
+   "resonancesLabKeV": [
+    656,
+    803,
+    1056,
+    1336
+   ],
+   "mitigation": "cold trap, evacuate cleanly, blank or natural-C runs, neutron-background monitoring",
+   "reference": "A. Caciolli et al., The European Physical Journal A 50, 147 (2014); resonance energies computed from ENSDF 17O levels",
+   "doi": "10.1140/epja/i2014-14147-1"
+  },
+  {
+   "id": "a-10b-n",
+   "reaction": "10B(a,n)13N",
+   "projectile": "a",
+   "contaminant": "10B",
+   "source": "boron impurities in backings and target materials",
+   "gammas": [
+    {
+     "energyKeV": 511.0,
+     "note": "annihilation from 13N decay"
+    },
+    {
+     "energyKeV": 2367.7,
+     "note": "13N first excited state; above Ea = 1832 keV, weak gamma branch expected for a proton-unbound level"
+    }
+   ],
+   "neutronsAboveKeV": 0,
+   "resonancesLabKeV": [],
+   "mitigation": "high-purity backings, blank runs",
+   "reference": "D. West et al., Annals of Nuclear Energy 9, 551-577 (1982)",
+   "doi": "10.1016/0306-4549(82)90001-9"
+  },
+  {
+   "id": "a-11b-n",
+   "reaction": "11B(a,n)14N",
+   "projectile": "a",
+   "contaminant": "11B",
+   "source": "boron impurities in backings and target materials",
+   "gammas": [
+    {
+     "energyKeV": 2312.59,
+     "note": "14N first excited state; above Ea = 2938 keV"
+    }
+   ],
+   "neutronsAboveKeV": 0,
+   "resonancesLabKeV": [],
+   "mitigation": "high-purity backings, blank runs",
+   "reference": "T. R. Wang et al., Physical Review C 43, 883-896 (1991)",
+   "doi": "10.1103/physrevc.43.883"
+  },
+  {
+   "id": "a-17o-n",
+   "reaction": "17O(a,n)20Ne",
+   "projectile": "a",
+   "contaminant": "17O",
+   "source": "oxygen in oxide layers and water (0.04% 17O)",
+   "gammas": [
+    {
+     "energyKeV": 1633.602,
+     "note": "20Ne first excited state; above Ea = 1293 keV"
+    }
+   ],
+   "neutronsAboveKeV": 0,
+   "resonancesLabKeV": [],
+   "mitigation": "avoid oxidised targets; vacuum and cold trap",
+   "reference": "A. Best et al., Physical Review C 87, 045805 (2013)",
+   "doi": "10.1103/physrevc.87.045805"
+  },
+  {
+   "id": "a-18o-n",
+   "reaction": "18O(a,n)21Ne",
+   "projectile": "a",
+   "contaminant": "18O",
+   "source": "oxygen in oxide targets (MgO, Ta2O5) and water (0.2% 18O)",
+   "gammas": [
+    {
+     "energyKeV": 350.725,
+     "note": "21Ne first excited state; above Ea = 1281 keV"
+    }
+   ],
+   "neutronsAboveKeV": 852.5,
+   "resonancesLabKeV": [],
+   "mitigation": "stay below threshold or separate by neutron energy (time of flight)",
+   "reference": "J. K. Bair et al., Physical Review C 7, 1356-1364 (1973)",
+   "doi": "10.1103/physrevc.7.1356"
+  },
+  {
+   "id": "a-9be-n",
+   "reaction": "9Be(a,ng)12C",
+   "projectile": "a",
+   "contaminant": "9Be",
+   "source": "beryllium parts or impurities",
+   "gammas": [
+    {
+     "energyKeV": 4438.94,
+     "note": "12C first excited state"
+    }
+   ],
+   "neutronsAboveKeV": 0,
+   "resonancesLabKeV": [],
+   "mitigation": "avoid Be in the beam path",
+   "reference": "R. Kunz et al., Physical Review C 53, 2486-2495 (1996)",
+   "doi": "10.1103/physrevc.53.2486"
+  },
+  {
+   "id": "a-25mg-n",
+   "reaction": "25Mg(a,n)28Si",
+   "projectile": "a",
+   "contaminant": "25Mg",
+   "source": "magnesium in targets, alloys or impurities (10% of natural Mg)",
+   "gammas": [
+    {
+     "energyKeV": 1778.969,
+     "note": "28Si first excited state"
+    }
+   ],
+   "neutronsAboveKeV": 0,
+   "resonancesLabKeV": [],
+   "mitigation": "avoid Mg-containing materials; blank runs",
+   "reference": "A. Caciolli et al., The European Physical Journal A 50, 147 (2014)",
+   "doi": "10.1140/epja/i2014-14147-1"
+  },
+  {
+   "id": "a-19f",
+   "reaction": "19F(a,p)22Ne",
+   "projectile": "a",
+   "contaminant": "19F",
+   "source": "fluorine in targets and backings",
+   "gammas": [
+    {
+     "energyKeV": 1274.537,
+     "note": "22Ne first excited state"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [],
+   "mitigation": "fluorine-free materials; note 19F(a,n)22Na opens above Ea = 2364 keV",
+   "reference": "A. Caciolli et al., The European Physical Journal A 50, 147 (2014)",
+   "doi": "10.1140/epja/i2014-14147-1"
+  },
+  {
+   "id": "a-2h",
+   "reaction": "2H(a,a)2H then 2H(d,n)3He",
+   "projectile": "a",
+   "contaminant": "2H",
+   "source": "deuterium gas target or implanted deuterium; scattered deuterons react with deuterium",
+   "gammas": [],
+   "neutronsAboveKeV": 0,
+   "resonancesLabKeV": [],
+   "mitigation": "lower gas pressure, shorten the beam path in deuterium, run off-signal to model the neutron-induced Compton continuum in germanium",
+   "reference": "M. Anders et al., Physical Review Letters 113, 042501 (2014)",
+   "doi": "10.1103/physrevlett.113.042501"
+  },
+  {
+   "id": "d-2h-n",
+   "reaction": "2H(d,n)3He",
+   "projectile": "d",
+   "contaminant": "2H",
+   "source": "deuterium implanted by the beam itself in apertures, stops and targets",
+   "gammas": [],
+   "neutronsAboveKeV": 0,
+   "resonancesLabKeV": [],
+   "mitigation": "change or heat beam stops, use clean apertures, neutron shielding",
+   "reference": "Ronald E. Brown et al., Physical Review C 41, 1391-1400 (1990)",
+   "doi": "10.1103/physrevc.41.1391"
+  },
+  {
+   "id": "d-12c-n",
+   "reaction": "12C(d,n)13N",
+   "projectile": "d",
+   "contaminant": "12C",
+   "source": "carbon on targets, collimators and beam stops",
+   "gammas": [
+    {
+     "energyKeV": 511.0,
+     "note": "annihilation from 13N decay"
+    }
+   ],
+   "neutronsAboveKeV": 328.3,
+   "resonancesLabKeV": [],
+   "mitigation": "stay below threshold where possible; cold trap",
+   "reference": "Shoji Shirato, Nuclear Instruments and Methods in Physics Research 190, 29-34 (1981)",
+   "doi": "10.1016/0029-554x(81)90201-9"
+  },
+  {
+   "id": "d-12c-p",
+   "reaction": "12C(d,p)13C",
+   "projectile": "d",
+   "contaminant": "12C",
+   "source": "carbon on targets and collimators",
+   "gammas": [
+    {
+     "energyKeV": 3089.049,
+     "note": "13C first excited state; above Ed = 429 keV"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [],
+   "mitigation": "cold trap, blank runs",
+   "reference": "L. Csedreki et al., Nuclear Instruments and Methods in Physics Research Section B: Beam Interactions with Materials and Atoms 328, 59-64 (2014)",
+   "doi": "10.1016/j.nimb.2014.02.123"
+  },
+  {
+   "id": "d-16o-n",
+   "reaction": "16O(d,n)17F",
+   "projectile": "d",
+   "contaminant": "16O",
+   "source": "oxygen in oxide layers and water",
+   "gammas": [
+    {
+     "energyKeV": 511.0,
+     "note": "annihilation from 17F decay (T1/2 64 s)"
+    },
+    {
+     "energyKeV": 495.32,
+     "note": "17F first excited state; above Ed = 2387 keV"
+    },
+    {
+     "energyKeV": 870.732,
+     "note": "17O, from the competing 16O(d,p) channel"
+    }
+   ],
+   "neutronsAboveKeV": 1828.8,
+   "resonancesLabKeV": [],
+   "mitigation": "avoid oxides; stay below threshold",
+   "reference": "L. N. Generalov et al., Bulletin of the Russian Academy of Sciences: Physics 84, 1234-1239 (2020)",
+   "doi": "10.3103/s1062873820100123"
+  },
+  {
+   "id": "3he-2h",
+   "reaction": "2H(3He,p)4He",
+   "projectile": "3He",
+   "contaminant": "2H",
+   "source": "hydrogen and deuterium absorbed in graphite, targets and apertures",
+   "gammas": [],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [],
+   "mitigation": "heat or beam-desorb targets before the run; HOPG has the lowest H content",
+   "reference": "Roberta Spartà et al., The European Physical Journal A 61, 151 (2025)",
+   "doi": "10.1140/epja/s10050-025-01627-0"
+  },
+  {
+   "id": "3he-12c",
+   "reaction": "12C(3He,p)14N",
+   "projectile": "3He",
+   "contaminant": "12C",
+   "source": "carbon targets, backings and build-up",
+   "gammas": [
+    {
+     "energyKeV": 2312.59,
+     "note": "14N first excited state"
+    }
+   ],
+   "neutronsAboveKeV": null,
+   "resonancesLabKeV": [],
+   "mitigation": "cold trap; blank runs",
+   "reference": "Roberta Spartà et al., The European Physical Journal A 61, 151 (2025)",
+   "doi": "10.1140/epja/s10050-025-01627-0"
+  }
+ ]
+}

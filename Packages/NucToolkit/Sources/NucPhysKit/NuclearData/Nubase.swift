@@ -40,6 +40,14 @@ public struct NuclearState: Hashable, Sendable, Identifiable {
         return "\(a)\(mark)\(sym)"
     }
 
+    /// The spin J when NUBASE gives a single value ("3/2-" and "(3/2-)" → 1.5); nil when unknown or ambiguous.
+    public var spin: Double? {
+        let t = spinParity.trimmingCharacters(in: CharacterSet(charactersIn: "()+- "))
+        let f = t.split(separator: "/", omittingEmptySubsequences: false)
+        if f.count == 2, f[1] == "2", let n = Int(f[0]) { return Double(n) / 2 }
+        return f.count == 1 ? Int(t).map(Double.init) : nil
+    }
+
     /// Decay constant λ = ln 2 / T½, s⁻¹ (0 for stable states).
     public var decayConstant: Double? {
         guard let t = halfLife else { return nil }
@@ -129,9 +137,12 @@ public final class Nubase: Sendable {
         if let r = s.range(of: #"^(\d+)(m\d?|n)([A-Za-z]+)$"#, options: .regularExpression), r == s.startIndex..<s.endIndex {
             let digits = s.prefix { $0.isNumber }
             let rest = s.dropFirst(digits.count)
-            if rest.hasPrefix("n") && Elements.z(forSymbol: String(rest)) == nil {
+            // "120nI" is an isomer of iodine, "60ni" is nickel typed in lower case: an upper-case letter after the
+            // marker starts the symbol; otherwise the marker counts only if the letters are no symbol themselves.
+            let marked = rest.dropFirst().first { !$0.isNumber }?.isUppercase == true || Elements.z(forSymbol: String(rest)) == nil
+            if rest.hasPrefix("n") && marked {
                 level = 2; s = String(digits) + rest.dropFirst()
-            } else if rest.hasPrefix("m") && Elements.z(forSymbol: String(rest)) == nil {
+            } else if rest.hasPrefix("m") && marked {
                 let tail = rest.dropFirst()
                 if let d = tail.first, d.isNumber { level = Int(String(d)) ?? 1; s = String(digits) + tail.dropFirst() }
                 else { level = 1; s = String(digits) + tail }

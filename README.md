@@ -4,7 +4,7 @@
 ![Multiplatform](https://img.shields.io/badge/also-Android%20%7C%20Linux%20%7C%20Windows-blue)
 ![Swift](https://img.shields.io/badge/Swift-6-orange)
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20Liquid%20Glass-purple)
-![Tests](https://img.shields.io/badge/Swift%20tests-132%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/Swift%20tests-255%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 Gamow is a native iPhone, iPad and Mac app for the numbers an experimental nuclear physicist needs at the
@@ -47,6 +47,12 @@ is left in its ground state) but stay reachable through search.
 | **Reference** | CODATA 2018 constants · unit converter (energy, T₉ ↔ kT, barns, lengths, areal density, activity, time, charge) · formula sheet |
 | **Nuclides** | AME2020 masses and separation energies · NUBASE2020 half-lives, Jπ, decay modes, abundances, isomers · ENSDF levels and γ rays from the IAEA LiveChart, cached for offline use |
 | **Cross sections (EXFOR)** | Measured σ and S factors for p, d, t, ³He, α and heavy-ion reactions (51 871 tables) · every reaction on a nuclide, or the data for the current setup · overlay of all measurements with error bars, S factor at c.m. energies by default (σ and lab on request), tap a point to see author, energy and value, pinch to zoom with the y axis following, Gamow window band and the rate tool's S(E) model overlaid, final-state selection, inverse-kinematics setups find the normal-kinematics data · reference, facility and link to the EXFOR entry · CSV export · a measured S(E) can feed the rate tool |
+| **Level scheme** | ENSDF levels and γ transitions of any nuclide drawn to scale, with the particle thresholds and the energy reached by the beam · list view of every level |
+| **Angular distributions** | 12 543 EXFOR measurements with p, d, t, ³He and α beams, including elastic scattering for ion-beam analysis · opens R33 files downloaded from IBANDL |
+| **Evaluated data (ENDF/B-VIII.1)** | Charged-particle sublibraries downloaded from the NNDC on request, σ(E) of each reaction and CSV export |
+| **TALYS** | Writes the input for the current reaction on every platform and reads the results; on the Mac it also runs your own TALYS ([below](#external-codes)) |
+| **Open channels** | What the beam can do on every nucleus of the target, its layers and the usual contaminants: open or closed at the beam energy, threshold, neutron channels marked · evaluated (ENDF/B-VIII.1) and measured (EXFOR) cross section of any channel at that energy |
+| **Planning** | Quick Monte Carlo simulation of one reaction (energy loss in the target, detector geometry, Doppler shift, resolution) · 47 targets with backings and contaminants · 34 beam-induced background reactions, checked against the beam energy, the target, the energy loss in it and the room background lines · 64 accelerator facilities with beams, energies, access and a check against the current setup |
 | **Notebook** | Save any tool's inputs and results with a note; search; export as CSV, PDF or text |
 | **System** | Shortcuts / Siri actions (Q value, Gamow peak, source activity, half-life) · Home and Lock Screen widget for a source's activity today |
 
@@ -55,10 +61,13 @@ is left in its ground state) but stay reachable through search.
   <img src="docs/screenshots/notebook.png" width="200" alt="Notebook of saved calculations">
 </p>
 
-## Experiments and interactive plots
+## Projects and interactive plots
 
-The **Experiments** tab stores named shared setups and run notes with measured charge and elapsed
-time, restores setups for another calculation, and exports run records as JSON. Spectrum plots support
+The **Projects** tab holds one project per reaction: physics overview, run plan with the beam time of every energy
+point, cross-checks (threshold, Gamow window, facility, background, statistics), runs, tasks and the texts of a
+proposal. It exports a proposal draft as PDF, LaTeX or Markdown, with TODO wherever something is missing, and the whole
+project as JSON. Runs store the shared setup with measured charge and elapsed time and restore it for another
+calculation. Spectrum plots support
 zoom/pan, energy cursors, ROI component counts and expanded views; kinematics and stopping plots have
 expanded/focused views too. Calculator search is available on Tools.
 
@@ -89,6 +98,17 @@ workflow, the model's assumptions and its validation.
   <img src="docs/screenshots/spectrum-cascade.png" width="200" alt="γ rays of 27Al(p,γ)28Si from the ENSDF cascade">
   <img src="docs/screenshots/spectrum-gamma.png" width="200" alt="γ spectrum with photopeaks, Compton continuum and escape peaks">
 </p>
+
+## External codes
+
+**Nuclear Data → TALYS** lists codes that are useful next to Gamow, with links and installation notes. The sandboxed
+Mac app cannot start a program by itself, so TALYS is connected once from the Terminal, with the command shown on
+that screen. The script `gamow-codes.sh` either links a TALYS you already have (`connect <folder>`) or downloads
+and compiles it (`install <folder>`, about 11 GB with its data), and `remove` undoes the link. On iPhone and iPad the
+screen gives the input file to run elsewhere and opens the result.
+
+The facility, target and background lists were compiled from the sources cited in each entry; empty fields mean that
+no source was found. Facility data change, so confirm them with the facility before writing them in a proposal.
 
 ## Install on your iPhone
 
@@ -208,6 +228,12 @@ git -C /tmp/xt log -1 --format='%H %cs'
 python3 -I Tools/build_exfor_index.py /tmp/xt_paths.txt <commit> <date> Packages/NucToolkit/Sources/NucPhysKit/Resources/exfor_index.deflate
 ```
 
+The index of angular distributions is built from the same file list (then update the counts in `RetrievedDataTests`):
+
+```bash
+python3 -I Tools/build_angular_index.py /tmp/xt_paths.txt <commit> <date> Packages/NucToolkit/Sources/NucPhysKit/Resources/exfor_angle_index.deflate
+```
+
 The network test that downloads a table from GitHub is off by default; run it with
 `GAMOW_NETWORK_TESTS=1 ./Tools/test.sh`.
 
@@ -247,6 +273,7 @@ publication against the primary references.
 | Pair-production fraction (escape peaks) | M. J. Berger et al., [NIST XCOM](https://physics.nist.gov/PhysRefData/Xcom/html/xcom1.html) | Public domain |
 | Air μ_en/ρ | J. H. Hubbell and S. M. Seltzer, NISTIR 5632 | Public domain |
 | Constants | CODATA 2018 | Public domain |
+| ENDF/B-VIII.1 | G. P. A. Nobre et al., Nucl. Data Sheets 210, 1 (2026), from the NNDC | Downloaded on request; cite when used |
 | Error function (Kotlin app) | port of fdlibm `s_erf.c`, Sun Microsystems (1993) | Free with notice preserved ([NOTICE](NOTICE)) |
 
 Because the SRIM data may only be used non-commercially, Gamow is and will stay free.
@@ -258,7 +285,8 @@ above and [NOTICE](NOTICE)): in particular the SRIM-2013 data are for non-commer
 
 ## Privacy
 
-Gamow collects no data. It makes two kinds of network request: to the IAEA Nuclear Data Section for the level
-scheme of the nuclide you open, and to GitHub (`raw.githubusercontent.com`) for the EXFOR tables of the reaction you
-open. The Mac, Android and desktop versions make the same two requests and nothing else. See
+Gamow collects no data. It makes three kinds of network request: to the IAEA Nuclear Data Section for the level
+scheme of the nuclide you open, to GitHub (`raw.githubusercontent.com`) for the EXFOR tables you open, and to the
+National Nuclear Data Center when you download an ENDF/B library. The Android, Linux and Windows versions make only
+the first two. See
 [docs/privacy.md](docs/privacy.md).

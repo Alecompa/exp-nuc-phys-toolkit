@@ -1,0 +1,35 @@
+# header: 
+#   title: Al27(p,x)Si28 cross section
+#   source: TALYS-2.24
+#   user: Unknown User
+#   date: 2026-12-22
+#   format: YANDF-0.4
+# target: 
+#   Z: 13
+#   A: 27
+#   nuclide: Al27
+# reaction: 
+#   type: (p,x)
+#   Q-value [MeV]:  1.158483E+01
+#   E-threshold [MeV]:  0.000000E+00
+#   ENDF_MF: 6
+#   ENDF_MT: 5
+#   residual: 
+#     Z: 14
+#     A: 28
+#     nuclide: Si28
+#   parameters: 
+#     mass [amu]:  2.797693E+01
+#   quantity: 
+#     type: cross section
+#   datablock: 
+#     columns: 2
+#     entries: 6
+##       E             xs
+##     [MeV]          [mb]
+   5.000000E-01   1.403305E-02
+   1.000000E+00   3.873571E-02
+   1.500000E+00   3.745943E-02
+   2.000000E+00   3.453868E-02
+   2.500000E+00   3.300851E-02
+   3.000000E+00   3.202964E-02

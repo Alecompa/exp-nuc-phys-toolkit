@@ -56,7 +56,7 @@ struct DetectorView: View {
                         set: { workbench.resolutionModel.resolutionAt662 = $0 / 100 }), unit: "%", range: 0.1...100)
                 }
                 ResolutionChart(model: res, energy: energy)
-                    .frame(height: 180)
+                    .plotHeight(180)
                     .padding(.vertical, 6)
             } header: {
                 Text("Energy resolution")
@@ -69,7 +69,7 @@ struct DetectorView: View {
             Section {
                 if let fit {
                     EfficiencyChart(curve: workbench.efficiencyCurve, fit: fit, energy: energy)
-                        .frame(height: 230)
+                        .plotHeight(230)
                         .padding(.vertical, 6)
                     ValueRow(label: "ε at \(Fmt.keV(energy, digits: 5)) keV", value: Fmt.significant(100 * fit.efficiency(at: energy), digits: 4), unit: "%")
                     ValueRow(label: "χ²/ν", value: fit.reducedChiSquared.map { Fmt.significant($0, digits: 3) } ?? "—",
@@ -90,9 +90,8 @@ struct DetectorView: View {
             Section {
                 ForEach($workbench.efficiencyCurve.points) { $p in
                     EfficiencyPointRow(point: $p)
-                        .macDeleteMenu { workbench.efficiencyCurve.points.removeAll { $0.id == p.id } }
+                        .deletable { workbench.efficiencyCurve.points.removeAll { $0.id == p.id } }
                 }
-                .onDelete { workbench.efficiencyCurve.points.remove(atOffsets: $0) }
                 Button {
                     let e = (workbench.efficiencyCurve.points.map(\.energy).max() ?? 1000) * 1.5
                     let eff = fit?.efficiency(at: e) ?? 0.001
@@ -106,6 +105,7 @@ struct DetectorView: View {
             } header: {
                 Text("Calibration points · E (keV), ε (%), uncertainty (%)")
             }
+            .sideColumn()
 
             Section {
                 NumberField(title: "Crystal radius", value: $radius, unit: "cm", range: 0...100)
@@ -118,6 +118,7 @@ struct DetectorView: View {
             } footer: { Group {
                 Text("Point source on the detector axis. The full-energy efficiency is this fraction times the intrinsic photopeak efficiency.")
             }.wrappingFooter() }
+            .sideColumn()
         }
         .groupedList()
         .scrollDismissesKeyboard(.interactively)
@@ -148,20 +149,13 @@ private struct EfficiencyPointRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            TextField("E", value: $point.energy, format: .number.precision(.significantDigits(1...7)).grouping(.never))
-                .monospacedDigit().decimalKeyboard()
-                .frame(maxWidth: .infinity, alignment: .leading)
+            NumericTextField(title: "Energy", value: $point.energy, width: 84)
             Text("keV").foregroundStyle(.secondary).font(.caption)
-            TextField("ε", value: Binding(get: { point.efficiency * 100 }, set: { point.efficiency = max(0, $0) / 100 }),
-                      format: .number.precision(.significantDigits(1...5)).grouping(.never))
-                .monospacedDigit().decimalKeyboard()
-                .multilineTextAlignment(.trailing)
+            Spacer(minLength: 0)
+            NumericTextField(title: "Efficiency", value: Binding(get: { point.efficiency * 100 }, set: { point.efficiency = $0 / 100 }), digits: 5, width: 72)
             Text("%").foregroundStyle(.secondary).font(.caption)
-            TextField("±", value: Binding(get: { point.relativeUncertainty * 100 }, set: { point.relativeUncertainty = max(0.01, $0) / 100 }),
-                      format: .number.precision(.significantDigits(1...3)).grouping(.never))
-                .monospacedDigit().decimalKeyboard()
-                .multilineTextAlignment(.trailing)
-                .frame(width: 44)
+            NumericTextField(title: "Uncertainty", value: Binding(get: { point.relativeUncertainty * 100 }, set: { point.relativeUncertainty = $0 / 100 }),
+                             range: 0.01...1000, digits: 3, width: 48)
             Text("±%").foregroundStyle(.secondary).font(.caption)
         }
     }

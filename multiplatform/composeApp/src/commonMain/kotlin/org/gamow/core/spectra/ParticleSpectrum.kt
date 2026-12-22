@@ -5,10 +5,10 @@ import org.gamow.core.KinematicSolution
 import org.gamow.core.MassTable
 import org.gamow.core.Nubase
 import org.gamow.core.Nuclide
-import org.gamow.core.PhysicalConstants
 import org.gamow.core.Reaction
 import org.gamow.core.ReactionParticle
 import org.gamow.core.TwoBodyKinematics
+import org.gamow.core.astro.RutherfordScattering
 import org.gamow.core.stopping.StoppingCalculator
 import org.gamow.core.stopping.StoppingIon
 import org.gamow.core.stopping.StoppingTarget
@@ -17,7 +17,6 @@ import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.pow
-import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** A charged-particle detector (e.g. a silicon detector) at a laboratory angle, behind absorber foils. */
@@ -59,23 +58,6 @@ data class ParticleGroup(
     val rutherford: Double? = null,
 ) {
     enum class Kind { REACTION, ELASTIC }
-}
-
-/**
- * Minimal Rutherford scattering (same formulas as NucPhysKit.RutherfordScattering): relativistic elastic kinematics
- * and dσ/dΩ_cm = (Z₁Z₂e²/(4E))² / sin⁴(θ/2) in b/sr. Kept private here so this package does not depend on the
- * org.gamow.core.astro port.
- */
-private class Rutherford(projectile: Nuclide, target: Nuclide, beamEnergy: Double) {
-    val z1 = projectile.z
-    val z2 = target.z
-    val kinematics = TwoBodyKinematics(projectile.kinematicMass, target.kinematicMass, projectile.kinematicMass,
-        target.kinematicMass, beamEnergy)
-
-    fun crossSectionCM(thetaCM: Double): Double {
-        val a = (z1 * z2).toDouble() * PhysicalConstants.COULOMB_CONSTANT / (4 * kinematics.centerOfMassEnergy)    // fm
-        return a * a / sin(thetaCM / 2).pow(4) * 1e-2
-    }
 }
 
 object ParticleSpectrum {
@@ -158,7 +140,7 @@ object ParticleSpectrum {
     ): List<ParticleGroup> {
         val hits = ArrayList<Hit>()
         for ((n, w) in isotopes) {
-            val ruth = Rutherford(projectile, n, beamEnergy)
+            val ruth = RutherfordScattering(projectile, n, beamEnergy)
             // Both branches when the projectile is heavier than the target: the slow one is the projectile
             // scattered at large c.m. angle, not the recoil. Equal masses: the θ* = π branch has no energy.
             ruth.kinematics.solutions(theta).forEachIndexed { i, s ->

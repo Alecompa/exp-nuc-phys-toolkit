@@ -233,13 +233,13 @@ struct NuclideDetailView: View {
             if nuclide.a > 1 {
                 Section {
                     Button {
-                        workbench.reactionText = "\(nuclide.plainLabel)(p,g)"
+                        workbench.switchReaction(to: "\(nuclide.plainLabel)(p,g)")
                         confirmation += 1
                     } label: {
                         Label("Use as target in (p,γ)", systemImage: "scope")
                     }
                     Button {
-                        workbench.reactionText = "\(nuclide.plainLabel)(a,g)"
+                        workbench.switchReaction(to: "\(nuclide.plainLabel)(a,g)")
                         confirmation += 1
                     } label: {
                         Label("Use as target in (α,γ)", systemImage: "scope")

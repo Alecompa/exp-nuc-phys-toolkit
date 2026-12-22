@@ -17,8 +17,8 @@ public struct RootView: View {
             Tab("Nuclides", systemImage: "atom", value: AppTab.nuclides) {
                 NuclidesView()
             }
-            Tab("Experiments", systemImage: "flask", value: AppTab.experiments) {
-                ExperimentsView().readableContentWidth()
+            Tab("Projects", systemImage: "flask", value: AppTab.experiments) {
+                ProjectsView().readableContentWidth()
             }
             Tab("Notebook", systemImage: "book.pages.fill", value: AppTab.notebook) {
                 NotebookView().readableContentWidth()
@@ -29,9 +29,13 @@ public struct RootView: View {
         }
         .tabViewStyle(.sidebarAdaptable)
         .minimizingTabBar()
+        #if DEBUG
+        // Screenshot automation: GAMOW_TAB=projects.
+        .onAppear { if ProcessInfo.processInfo.environment["GAMOW_TAB"] == "projects" { selection = .experiments } }
+        #endif
         .environment(workbench)
         .tint(.accent)
-        .modelContainer(for: [NotebookEntry.self, ExperimentRecord.self])
+        .modelContainer(for: [NotebookEntry.self, ExperimentRecord.self, ProjectRecord.self])
     }
 }
 
@@ -51,7 +55,9 @@ extension View {
     /// Shared destinations for every navigation stack in the app.
     func appDestinations(namespace: Namespace.ID) -> some View {
         navigationDestination(for: Route.self) { route in
-            routeDestination(route, namespace: namespace).readableContentWidth()
+            routeDestination(route, namespace: namespace)
+                .readableContentWidth()
+                .setupBar(for: route)
         }
     }
 }
@@ -104,6 +110,24 @@ func routeDestination(_ route: Route, namespace: Namespace.ID) -> some View {
                 ExforToolView().zoomTransition(id: Tool.exfor, in: namespace)
             case .tool(.formulas):
                 FormulaSheetView().zoomTransition(id: Tool.formulas, in: namespace)
+            case .tool(.levelScheme):
+                LevelSchemeView().zoomTransition(id: Tool.levelScheme, in: namespace)
+            case .tool(.angular):
+                AngularDataView().zoomTransition(id: Tool.angular, in: namespace)
+            case .tool(.evaluated):
+                EvaluatedDataView().zoomTransition(id: Tool.evaluated, in: namespace)
+            case .tool(.talys):
+                TalysView().zoomTransition(id: Tool.talys, in: namespace)
+            case .tool(.targets):
+                TargetLibraryView().zoomTransition(id: Tool.targets, in: namespace)
+            case .tool(.openChannels):
+                OpenChannelsView().zoomTransition(id: Tool.openChannels, in: namespace)
+            case .tool(.backgrounds):
+                BackgroundsView().zoomTransition(id: Tool.backgrounds, in: namespace)
+            case .tool(.simulation):
+                SimulationView().zoomTransition(id: Tool.simulation, in: namespace)
+            case .tool(.facilities):
+                FacilitiesView().zoomTransition(id: Tool.facilities, in: namespace)
             case .nuclide(let n):
                 NuclideDetailView(nuclide: n).zoomTransition(id: n.id, in: namespace)
             }

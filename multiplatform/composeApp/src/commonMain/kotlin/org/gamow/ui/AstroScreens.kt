@@ -26,7 +26,9 @@ fun RateScreen(wb: Workbench, onEdit: () -> Unit) {
     val p = wb.run.profile()
     val model = p.model
     val t9 = wb.t9
-    val nonRes = c.rate(model, t9)
+    // No reaction below the threshold (c.m.), whatever S the model extrapolates.
+    val threshold = max(0.0, -r.qValue(wb.residualExcitation))
+    val nonRes = c.rate(model, t9, threshold)
     val res = p.resonances.sumOf { c.narrowResonanceRate(it, t9) }
     SectionCard {
         ReactionHeader(wb, onEdit, showBeam = false)
@@ -37,7 +39,7 @@ fun RateScreen(wb: Workbench, onEdit: () -> Unit) {
     }
     SectionCard("Rate vs temperature", footer = "Bare rate: numerical integral of S(E) plus narrow resonances; no stellar screening.") {
         val grid = ChargedChannel.rateGrid
-        val rows = remember(model, p.resonances, c) { grid.map { t -> Triple(t, c.rate(model, t), p.resonances.sumOf { c.narrowResonanceRate(it, t) }) } }
+        val rows = remember(model, p.resonances, c, threshold) { grid.map { t -> Triple(t, c.rate(model, t, threshold), p.resonances.sumOf { c.narrowResonanceRate(it, t) }) } }
         Plot(listOf(PlotSeries(rows.map { it.first to it.second + it.third }, MaterialTheme.colorScheme.primary),
             PlotSeries(rows.map { it.first to it.second }, Color(0xFF64B5F6), dashed = true)),
             xLog = true, yLog = true, cursor = t9, xLabel = "T₉", yLabel = "Nₐ⟨σv⟩", onPointer = { wb.updateT9(it) })
@@ -49,7 +51,7 @@ fun RateScreen(wb: Workbench, onEdit: () -> Unit) {
     }
     SectionCard("S factor") {
         Choice(listOf(SFactorModel.Kind.POLYNOMIAL to "Polynomial", SFactorModel.Kind.TABLE to "Table"), model.kind) {
-            wb.run.update(p.copy(model = model.copy(kind = it), placeholder = false))
+            wb.run.update(p.withKind(it))
         }
         if (model.kind == SFactorModel.Kind.POLYNOMIAL) {
             NumberField("S(0)", model.s0, "keV b", range = 0.0..1e12) { wb.run.update(p.copy(model = model.copy(s0 = it), placeholder = false)) }
@@ -120,14 +122,18 @@ fun YieldScreen(wb: Workbench, onEdit: () -> Unit) {
     // The target layer after any entrance windows (Stopping & Energy Loss stack); null when the beam stops before it.
     val tr = wb.run.transport(ion, wb.beamEnergy)
     val layer = tr?.target
+    val threshold = r.threshold(wb.residualExcitation)
+    // Only the part of the target above the reaction threshold contributes.
+    val exit = layer?.let { maxOf(it.energyOut, threshold) } ?: 0.0
     var note: String? = null
     val yieldPerIon: Double? = when {
         frac <= 0 -> { note = "${target.name} contains no ${r.target.label}."; null }
         layer == null -> { note = if (wb.run.thickness <= 0) "The target thickness is zero." else "The beam stops before the target, in the entrance windows."; null }
-        source == YieldSource.S_FACTOR -> c.targetYield(p.model, layer.energyIn, layer.energyOut, p.screening, stopping = eps)
+        layer.energyIn <= threshold -> { note = "Below the reaction threshold of ${Fmt.keV(threshold)} keV: no yield."; null }
+        source == YieldSource.S_FACTOR -> c.targetYield(p.model, layer.energyIn, exit, p.screening, stopping = eps)
         source == YieldSource.SIGMA -> if (layer.stopped) { note = "The beam stops in the target: use S factor."; null } else
             target.activeArealDensity(r.target.z, r.target.a, p.abundance / 100, wb.run.thickness, wb.run.tilt)?.let { ChargedChannel.thinTargetYield(sigmaNb * 1e-9, it) }
-        else -> if (eR <= layer.energyOut || eR >= layer.energyIn) { note = "E_R must lie between ${Fmt.keV(layer.energyOut)} and ${Fmt.keV(layer.energyIn)} keV (lab) for the plateau."; null }
+        else -> if (eR <= exit || eR >= layer.energyIn) { note = "E_R must lie between ${Fmt.keV(exit)} and ${Fmt.keV(layer.energyIn)} keV (lab) for the plateau."; null }
             else c.thickTargetYield(c.cmEnergy(eR), wg, eps(eR))
     }
     val pps = Beam.particlesPerSecond(wb.run.current * 1e-6, wb.run.chargeState)
@@ -152,7 +158,7 @@ fun YieldScreen(wb: Workbench, onEdit: () -> Unit) {
             YieldSource.RESONANCE -> { NumberField("E_R (lab)", eR, "keV", range = 1e-3..1e7) { eR = it }; NumberField("ωγ", wg, "eV", range = 0.0..1e9) { wg = it } }
         }
         yieldPerIon?.let { ValueRow("Yield", Fmt.sig(it, 4), "per ion") }
-        if (source == YieldSource.S_FACTOR && layer != null) c.effectiveEnergy(p.model, layer.energyIn, layer.energyOut, p.screening, stopping = eps)?.let {
+        if (source == YieldSource.S_FACTOR && layer != null && layer.energyIn > threshold) c.effectiveEnergy(p.model, layer.energyIn, exit, p.screening, stopping = eps)?.let {
             ValueRow("Effective energy (c.m.)", Fmt.keV(it), "keV") }
     }
     SectionCard("Target and beam") {

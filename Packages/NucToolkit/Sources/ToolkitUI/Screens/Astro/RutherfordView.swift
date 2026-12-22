@@ -4,9 +4,8 @@ import SwiftUI
 
 struct RutherfordView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var editingSetup = false
-    @State private var angle = 135.0          // lab, degrees
-    @State private var solidAngle = 1.0       // msr
+    @AppStorage("rutherford.angle") private var angle = 135.0          // lab, degrees
+    @AppStorage("rutherford.solidAngle") private var solidAngle = 1.0  // msr
     @State private var chargeState = 1
 
     var body: some View {
@@ -14,18 +13,12 @@ struct RutherfordView: View {
             if let r = workbench.reaction, r.projectile.z > 0, r.target.z > 0 {
                 content(r)
             } else {
-                ContentUnavailableView {
-                    Label("No charged beam", systemImage: "scope")
-                } description: {
-                    Text("Rutherford scattering of the reaction's projectile on its target needs both to be charged.")
-                } actions: {
-                    Button("Edit Setup") { editingSetup = true }.buttonStyle(.glassProminent)
-                }
+                SetupUnavailable(title: "No charged beam", symbol: "scope",
+                                 message: "Rutherford scattering of the reaction's projectile on its target needs both to be charged.")
             }
         }
         .navigationTitle("Rutherford")
         .inlineTitle()
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
     }
 
     @ViewBuilder
@@ -42,11 +35,10 @@ struct RutherfordView: View {
         ToolList {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
-                    ReactionHeader(reaction: r) { editingSetup = true }
                     if let s = sols.first {
                         let v = Fmt.crossSection(s.crossSectionLab)
                         HeroNumber(value: v.value, unit: "\(v.unit)/sr",
-                                   caption: "\(r.projectile.label) on \(r.target.label), lab dσ/dΩ at \(Fmt.number(angle, decimals: 1))°")
+                                   caption: "\(r.projectile.label) on \(r.target.label), lab dσ/dΩ at \(Fmt.number(angle, decimals: 1))°\(ruth.isIdentical ? " (Mott, either nucleus)" : "")")
                     } else {
                         HeroNumber(value: "—", unit: "b/sr", caption: "Beyond the maximum scattering angle")
                     }
@@ -64,11 +56,12 @@ struct RutherfordView: View {
                 LabeledContent("Lab angle") {
                     Text("\(Fmt.number(angle, decimals: 1))°").monospacedDigit()
                 }
-                Slider(value: Binding(get: { angle }, set: { angle = ($0 * 2).rounded() / 2 }), in: 1...179) { Text("Lab angle") }
+                Slider(value: Binding(get: { angle }, set: { angle = ($0 * 2).rounded() / 2 }), in: 1...179) { Text("Lab angle") }.labelsHidden()
                 TargetEnergyToggle()
             } header: {
                 Text("Detector")
             }
+            .sideColumn()
 
             ForEach(Array(sols.enumerated()), id: \.offset) { i, s in
                 Section {
@@ -82,11 +75,12 @@ struct RutherfordView: View {
                 } header: {
                     Text(sols.count > 1 ? (i == 0 ? "Forward solution" : "Backward solution") : "Scattered \(r.projectile.label)")
                 }
+                .sideColumn()
             }
 
             Section {
                 RutherfordChart(scattering: ruth, angle: angle)
-                    .frame(height: 240)
+                    .plotHeight(240)
                     .padding(.vertical, 8)
             } header: {
                 Text("vs lab angle")
@@ -111,15 +105,15 @@ struct RutherfordView: View {
                 } header: {
                     Text("Monitor rate")
                 } footer: { Group {
-                    Text("N = dσ/dΩ · ΔΩ · N_t · Q/(qe), for a thin target. Pure point-charge scattering: valid well below the Coulomb barrier; electron screening lowers it slightly at low energy (≈ 1% for light ions at a few hundred keV on heavy targets).")
+                    Text("N = dσ/dΩ · ΔΩ · N_t · Q/(qe), for a thin target. Pure point-charge scattering: valid well below the Coulomb barrier; electron screening lowers it slightly at low energy (≈ 1% for light ions at a few hundred keV on heavy targets).\(ruth.isIdentical ? " Identical nuclei: Mott scattering, counting the scattered and the recoil nucleus, which cannot be told apart." : "")")
                 }.wrappingFooter() }
             }
         }
         .groupedList()
         .notebookSnapshot {
             var s = NotebookSnapshot(tool: .rutherford, title: "\(r.projectile.label) on \(r.target.label) at \(Fmt.number(angle, decimals: 1))°",
-                                     subtitle: "\(Fmt.energy(energy, unit: unit)) \(unit.label)")
-            s.add("Input", "Beam energy", Fmt.energy(energy, unit: unit), unit.label)
+                                     subtitle: "\(Fmt.energy(workbench.beamEnergy, unit: unit)) \(unit.label)")
+            s.addBeamEnergy(workbench, section: "Input")
             s.add("Input", "Lab angle", Fmt.number(angle, decimals: 1), "°")
             for (i, sol) in sols.enumerated() {
                 let sec = sols.count > 1 ? "Solution \(i + 1)" : "Result"
@@ -147,10 +141,16 @@ private struct RutherfordChart: View {
         let branch: String
     }
 
+    private struct CurveKey: Equatable { let m1, m2: Double; let z1, z2: Int; let energy: Double }
+    @State private var curve = Memo<CurveKey, [Point]>()
+
     var body: some View {
-        let pts: [Point] = stride(from: 5.0, through: 175.0, by: 2.5).enumerated().flatMap { i, th in
-            scattering.at(labAngle: th * .pi / 180).enumerated().map { j, s in
-                Point(id: i * 2 + j, theta: th, sigma: s.crossSectionLab, branch: j == 0 ? "Forward" : "Backward")
+        let pts = curve(CurveKey(m1: scattering.kinematics.m1, m2: scattering.kinematics.m2, z1: scattering.z1, z2: scattering.z2,
+                                 energy: scattering.kinematics.beamEnergy)) {
+            stride(from: 5.0, through: 175.0, by: 2.5).enumerated().flatMap { i, th in
+                scattering.at(labAngle: th * .pi / 180).enumerated().map { j, s in
+                    Point(id: i * 2 + j, theta: th, sigma: s.crossSectionLab, branch: j == 0 ? "Forward" : "Backward")
+                }
             }
         }
         let yMax = (pts.map(\.sigma).max() ?? 1) * 2

@@ -14,9 +14,9 @@ struct RateTable: Sendable {
     }
     let rows: [Row]
 
-    init(channel c: ChargedChannel, model: SFactorModel, resonances: [NarrowResonance], grid: [Double] = ChargedChannel.rateGrid) {
+    init(channel c: ChargedChannel, model: SFactorModel, resonances: [NarrowResonance], threshold: Double, grid: [Double] = ChargedChannel.rateGrid) {
         rows = grid.map { t in
-            Row(t9: t, nonResonant: c.rate(sFactor: model, t9: t),
+            Row(t9: t, nonResonant: c.rate(sFactor: model, t9: t, threshold: threshold),
                 resonant: resonances.reduce(0) { $0 + c.narrowResonanceRate($1, t9: t) })
         }
     }
@@ -24,33 +24,38 @@ struct RateTable: Sendable {
 
 struct ReactionRateView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var editingSetup = false
     @State private var editingTable = false
     @State private var table: RateTable?
     @State private var showsTable = false
+    private struct RateKey: Equatable { let channel: ChargedChannel; let model: SFactorModel; let t9: Double; let threshold: Double }
+    @State private var nonResonant = Memo<RateKey, Double>()
 
     private struct Key: Hashable {
         let channel: ChargedChannel
         let model: SFactorModel
         let resonances: [NarrowResonance]
+        let threshold: Double
     }
+
+    /// Centre-of-mass threshold to the chosen residual level, keV; 0 when exothermic.
+    private var threshold: Double { max(0, -(workbench.reaction?.qValue(residualExcitation: workbench.residualExcitation) ?? 0)) }
 
     var body: some View {
         Group {
             if let r = workbench.reaction, let c = workbench.entranceChannel {
                 content(r, c)
-                    .task(id: Key(channel: c, model: workbench.sFactorModel, resonances: workbench.resonances)) {
-                        let model = workbench.sFactorModel, res = workbench.resonances
+                    .task(id: Key(channel: c, model: workbench.sFactorModel, resonances: workbench.resonances, threshold: threshold)) {
+                        let model = workbench.sFactorModel, res = workbench.resonances, start = threshold
                         // Debounce typing; a superseded run must not overwrite a newer table.
                         do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
                         let t = await Task.detached(priority: .userInitiated) {
-                            RateTable(channel: c, model: model, resonances: res)
+                            RateTable(channel: c, model: model, resonances: res, threshold: start)
                         }.value
                         guard !Task.isCancelled else { return }
                         withAnimation(.smooth) { table = t }
                     }
             } else {
-                NoChargedChannelView(symbol: "flame.fill", editingSetup: $editingSetup)
+                NoChargedChannelView(symbol: "flame.fill")
             }
         }
         .navigationTitle("Reaction Rate")
@@ -65,7 +70,6 @@ struct ReactionRateView: View {
                 }
             }
         }
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
         .sheet(isPresented: $editingTable) { SFactorTableSheet() }
     }
 
@@ -74,16 +78,15 @@ struct ReactionRateView: View {
         @Bindable var workbench = workbench
         let t9 = workbench.temperatureT9
         let model = workbench.sFactorModel
-        let nonRes = c.rate(sFactor: model, t9: t9)
+        let nonRes = nonResonant(RateKey(channel: c, model: model, t9: t9, threshold: threshold)) { c.rate(sFactor: model, t9: t9, threshold: threshold) }
         let res = workbench.resonances.reduce(0) { $0 + c.narrowResonanceRate($1, t9: t9) }
         let total = nonRes + res
         let w = c.gamowWindow(t9: t9)
-        let extrapolated = model.tableRange.map { w.lower < $0.lowerBound || w.upper > $0.upperBound } ?? false
+        let extrapolated = model.tableRange.map { max(w.lower, threshold) < $0.lowerBound || max(w.upper, threshold) > $0.upperBound } ?? false
 
         ToolList {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
-                    ReactionHeader(reaction: r, edit: { editingSetup = true }, showsBeam: false)
                     HeroNumber(value: Fmt.significant(total), unit: "cm³/(mol s)",
                                caption: "Nₐ⟨σv⟩ at T₉ = \(Fmt.significant(t9, digits: 3))")
                     HStack(spacing: 8) {
@@ -104,16 +107,20 @@ struct ReactionRateView: View {
                 ValueRow(label: "Non-resonant", value: Fmt.significant(nonRes),
                          note: "Gamow window \(Fmt.keV(w.lower, digits: 3))–\(Fmt.keV(w.upper, digits: 3)) keV")
                 ValueRow(label: "Narrow resonances", value: Fmt.significant(res))
+                if threshold > 0 {
+                    ValueRow(label: "Threshold", value: Fmt.keV(threshold), unit: "keV", note: "c.m.; the integral of S(E) starts here")
+                }
             } header: {
                 Text("Temperature")
             } footer: { Group {
                 Text("Rates in cm³ mol⁻¹ s⁻¹.")
             }.wrappingFooter() }
+            .sideColumn()
 
             Section {
                 if let table {
                     RateChart(table: table, t9: t9)
-                        .frame(height: 260)
+                        .plotHeight(260)
                         .padding(.vertical, 8)
                 } else {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 260)
@@ -151,9 +158,7 @@ struct ReactionRateView: View {
                           systemImage: "exclamationmark.triangle.fill")
                         .font(.subheadline).foregroundStyle(.orange)
                 }
-                NavigationLink {
-                    ExforToolView()
-                } label: {
+                NavigationLink(value: Route.tool(.exfor)) {
                     Label("Compare S(E) with EXFOR data", systemImage: "chart.dots.scatter")
                 }
                 Picker("S factor", selection: $workbench.sFactorModel.kind.animation(.smooth)) {
@@ -188,13 +193,13 @@ struct ReactionRateView: View {
                      ? "S(E) = S(0) + S′(0)E + ½S″(0)E², E in keV (c.m.); negative values are cut at zero."
                      : "Interpolated linearly in ln S, held constant beyond the table ends. Energies in keV (c.m.), S in keV b.")
             }.wrappingFooter() }
+            .sideColumn()
 
             Section {
                 ForEach($workbench.resonances) { $res in
                     ResonanceRow(resonance: $res, channel: c, t9: t9)
-                        .macDeleteMenu { workbench.resonances.removeAll { $0.id == res.id } }
+                        .deletable { workbench.resonances.removeAll { $0.id == res.id } }
                 }
-                .onDelete { workbench.resonances.remove(atOffsets: $0) }
                 Button {
                     let e = (workbench.resonances.last?.energy ?? w.peak * 2).rounded(toPlaces: 1)
                     withAnimation(.smooth) { workbench.resonances.append(NarrowResonance(energy: e, strength: 1e-6)) }
@@ -206,6 +211,7 @@ struct ReactionRateView: View {
             } footer: { Group {
                 Text("E_R in the centre of mass. Measure ωγ in Resonance Strength and add it from there.")
             }.wrappingFooter() }
+            .sideColumn()
         }
         .groupedList()
         .notebookSnapshot {
@@ -233,15 +239,11 @@ private struct ResonanceRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                TextField("E_R", value: $resonance.energy, format: .number.precision(.significantDigits(1...7)).grouping(.never))
-                    .monospacedDigit()
-                    .decimalKeyboard()
-                    .fixedSize()
+                NumericTextField(title: "E_R", value: $resonance.energy, width: 84)
                 Text("keV").foregroundStyle(.secondary)
                 Spacer()
                 Text("ωγ").foregroundStyle(.secondary)
-                ScientificTextField(title: "ωγ", value: $resonance.strength)
-                    .fixedSize()
+                NumericTextField(title: "ωγ", value: $resonance.strength, scientific: true, width: 90)
                 Text("eV").foregroundStyle(.secondary)
             }
             Text("Nₐ⟨σv⟩ = \(Fmt.significant(channel.narrowResonanceRate(resonance, t9: t9), digits: 3)) at this T₉")

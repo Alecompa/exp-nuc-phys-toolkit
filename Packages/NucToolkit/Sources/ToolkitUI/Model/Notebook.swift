@@ -97,6 +97,14 @@ struct NotebookSnapshot {
     mutating func add(_ section: String, _ label: String, _ value: String, _ unit: String = "") {
         items.append(NotebookItem(section: section, label: label, value: value, unit: unit))
     }
+
+    /// The beam energy of the setup and, when the tools compute at the mean energy in the target, that energy too.
+    @MainActor mutating func addBeamEnergy(_ w: Workbench, section: String) {
+        add(section, "Beam energy", Fmt.energy(w.beamEnergy, unit: w.energyUnit), w.energyUnit.label)
+        if w.isUsingTargetMeanEnergy {
+            add(section, "Mean energy in target", Fmt.energy(w.reactionEnergy, unit: w.energyUnit), w.energyUnit.label)
+        }
+    }
 }
 
 /// Toolbar button that saves the current tool state to the notebook.
@@ -128,6 +136,8 @@ struct SaveToNotebookButton: View {
             Label("Save to Notebook", systemImage: showsCheck ? "checkmark" : "book.pages")
                 .contentTransition(.symbolEffect(.replace))
         }
+        .keyboardShortcut("s")
+        .help("Save the inputs and results to the notebook (⌘S)")
         .sensoryFeedback(.success, trigger: saved)
         .alert("Could not save calculation", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
             Button("OK") { saveError = nil }

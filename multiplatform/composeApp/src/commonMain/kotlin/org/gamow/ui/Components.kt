@@ -99,12 +99,16 @@ fun ReactionHeader(wb: Workbench, onEdit: () -> Unit, showBeam: Boolean = true) 
     }
 }
 
+/** The next multiple of `step` above or below the beam energy `e`, never below 0 (149 keV − 100 → 100, not 0). */
+internal fun steppedBeam(e: Double, step: Double, up: Boolean): Double =
+    if (up) (kotlin.math.floor(e / step + 1e-9) + 1) * step else maxOf(0.0, (kotlin.math.ceil(e / step - 1e-9) - 1) * step)
+
 @Composable
 fun BeamStepper(wb: Workbench) {
     var step by remember { mutableStateOf(org.gamow.core.Prefs.get("beamStep")?.toDoubleOrNull() ?: 10.0) }
     var menu by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        FilledTonalButton(onClick = { wb.updateBeam(maxOf(0.0, (((wb.beamEnergy - step) / step).let { kotlin.math.round(it) }) * step)) },
+        FilledTonalButton(onClick = { wb.updateBeam(steppedBeam(wb.beamEnergy, step, up = false)) },
             contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.height(36.dp)) { Text("−") }
         Box {
             TextButton(onClick = { menu = true }) {
@@ -120,7 +124,7 @@ fun BeamStepper(wb: Workbench) {
                 }
             }
         }
-        FilledTonalButton(onClick = { wb.updateBeam((kotlin.math.round((wb.beamEnergy + step) / step)) * step) },
+        FilledTonalButton(onClick = { wb.updateBeam(steppedBeam(wb.beamEnergy, step, up = true)) },
             contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.height(36.dp)) { Text("+") }
     }
 }

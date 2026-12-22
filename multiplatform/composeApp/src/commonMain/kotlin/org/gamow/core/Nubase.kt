@@ -29,6 +29,14 @@ data class NuclearState(
             val mark = when (state) { 0 -> ""; 1 -> "m"; 2 -> "n"; else -> "m$state" }
             return "$a$mark${Elements.symbol(z) ?: "?"}"
         }
+    /** The spin J when NUBASE gives a single value ("3/2-" and "(3/2-)" → 1.5); null when unknown or ambiguous. */
+    val spin: Double?
+        get() {
+            val t = spinParity.trim('(', ')', '+', '-', ' ')
+            val f = t.split('/')
+            if (f.size == 2 && f[1] == "2") return f[0].toIntOrNull()?.let { it / 2.0 }
+            return if (f.size == 1) t.toIntOrNull()?.toDouble() else null
+        }
     val decayConstant: Double? get() = halfLife?.let { if (it == Double.POSITIVE_INFINITY) 0.0 else ln(2.0) / it }
 }
 
@@ -74,8 +82,11 @@ class Nubase(val states: List<NuclearState>) {
         if (m != null) {
             val digits = m.groupValues[1]
             val rest = s.drop(digits.length)
-            if (rest.startsWith("n") && Elements.z(rest) == null) { level = 2; s = digits + rest.drop(1) }
-            else if (rest.startsWith("m") && Elements.z(rest) == null) {
+            // "120nI" is an isomer of iodine, "60ni" is nickel typed in lower case: an upper-case letter after the marker
+            // starts the symbol; otherwise the marker counts only if the letters are no symbol themselves.
+            val marked = rest.drop(1).firstOrNull { !it.isDigit() }?.isUpperCase() == true || Elements.z(rest) == null
+            if (rest.startsWith("n") && marked) { level = 2; s = digits + rest.drop(1) }
+            else if (rest.startsWith("m") && marked) {
                 val tail = rest.drop(1)
                 if (tail.firstOrNull()?.isDigit() == true) { level = tail[0].digitToInt(); s = digits + tail.drop(1) }
                 else { level = 1; s = digits + tail }

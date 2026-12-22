@@ -4,13 +4,28 @@ import SwiftUI
 
 struct GammaDopplerView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var editingSetup = false
     @AppStorage("doppler.e0") private var e0 = 0.0              // keV, at rest
     @AppStorage("doppler.customBeta") private var customBeta = false
     @AppStorage("doppler.beta") private var betaValue = 0.01
     @AppStorage("doppler.angle") private var angle = 55.0       // degrees
     @AppStorage("doppler.distance") private var distance = 5.0  // cm, source to detector face
     @AppStorage("doppler.radius") private var radius = 3.5      // cm, crystal radius
+
+    /// Reaction and level E₀ was set for; a γ energy of another reaction must not stay under the new one.
+    @AppStorage("doppler.e0For") private var e0For = ""
+
+    private func followSetup() {
+        guard let r = workbench.reaction else { return }
+        let key = "\(r.plainLabel)@\(workbench.residualExcitation)"
+        guard key != e0For || e0 <= 0 else { return }
+        e0For = key
+        if r.ejectile.isPhoton,
+           let p = InBeamGamma.primary(r, beamEnergy: workbench.reactionEnergy, finalLevel: workbench.residualExcitation) {
+            e0 = max(1, p.restEnergy).rounded(toPlaces: 2)
+        } else if workbench.residualExcitation > 0 {
+            e0 = GammaDoppler.recoilCorrected(transition: workbench.residualExcitation, mass: r.residual.kinematicMass).rounded(toPlaces: 2)
+        }
+    }
 
     var body: some View {
         let reaction = workbench.reaction
@@ -29,7 +44,6 @@ struct GammaDopplerView: View {
         ToolList {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
-                    if let reaction { ReactionHeader(reaction: reaction) { editingSetup = true } }
                     HeroNumber(value: Fmt.keV(e, digits: 6), unit: "keV",
                                caption: "\(Fmt.keV(e0, digits: 6)) keV γ at \(Fmt.number(angle, decimals: 1))°")
                     HStack(spacing: 8) {
@@ -72,10 +86,11 @@ struct GammaDopplerView: View {
             } footer: { Group {
                 Text(reaction?.ejectile.isPhoton == false ? "The recoil velocity depends on the ejectile angle; β is its average." : "The compound nucleus moves with the centre of mass.")
             }.wrappingFooter() }
+            .sideColumn()
 
             Section {
                 LabeledContent("Detector angle") { Text("\(Fmt.number(angle, decimals: 1))°").monospacedDigit() }
-                Slider(value: Binding(get: { angle }, set: { angle = ($0 * 2).rounded() / 2 }), in: 0...180) { Text("Angle") }
+                Slider(value: Binding(get: { angle }, set: { angle = ($0 * 2).rounded() / 2 }), in: 0...180) { Text("Angle") }.labelsHidden()
                 NumberField(title: "Distance to face", value: $distance, unit: "cm", range: 0...1e4)
                 NumberField(title: "Crystal radius", value: $radius, unit: "cm", range: 0...100)
                 ValueRow(label: "Half-opening angle", value: Fmt.angle(half, decimals: 1))
@@ -84,10 +99,11 @@ struct GammaDopplerView: View {
             } header: {
                 Text("Detector")
             }
+            .sideColumn()
 
             Section {
                 DopplerChart(e0: e0, beta: beta, angle: angle, half: half * 180 / .pi)
-                    .frame(height: 220)
+                    .plotHeight(220)
                     .padding(.vertical, 6)
                 ValueRow(label: "Energy range on the face", value: "\(Fmt.keV(range.lowerBound, digits: 6))–\(Fmt.keV(range.upperBound, digits: 6))", unit: "keV")
                 ValueRow(label: "Mean over the face", value: Fmt.keV(mean, digits: 6), unit: "keV")
@@ -106,16 +122,9 @@ struct GammaDopplerView: View {
         .keyboardDoneButton()
         .navigationTitle("Gamma Doppler")
         .inlineTitle()
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
-        .onAppear {
-            guard e0 == 0, let r = reaction else { return }
-            if r.ejectile.isPhoton,
-               let p = InBeamGamma.primary(r, beamEnergy: workbench.reactionEnergy, finalLevel: workbench.residualExcitation) {
-                e0 = max(1, p.restEnergy).rounded(toPlaces: 2)
-            } else if workbench.residualExcitation > 0 {
-                e0 = GammaDoppler.recoilCorrected(transition: workbench.residualExcitation, mass: r.residual.kinematicMass).rounded(toPlaces: 2)
-            }
-        }
+        .onAppear(perform: followSetup)
+        .onChange(of: workbench.reaction) { followSetup() }
+        .onChange(of: workbench.residualExcitation) { followSetup() }
         .notebookSnapshot {
             var s = NotebookSnapshot(tool: .gammaDoppler, title: "\(Fmt.keV(e0)) keV γ at \(Fmt.number(angle, decimals: 1))°",
                                      subtitle: reaction?.label ?? "")

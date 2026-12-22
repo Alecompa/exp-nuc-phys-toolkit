@@ -25,14 +25,17 @@ struct NuclidePickerSheet: View {
         Self.common.compactMap { Nubase.nubase2020.state(named: $0) }.filter { s in !catalog.contains { $0.id == s.id } }
     }
 
-    private var matches: [NuclearState] {
+    /// "co" or "cobalt" finds every Co state, "60co", "co60" and "60" go by mass number too, and "26mal" or "al26m" finds isomers.
+    static func matches(_ query: String) -> [NuclearState] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
         guard !q.isEmpty else { return [] }
-        // "co" or "cobalt" → every Co state; "60co", "co60", "60" → by mass number too.
         let digits = String(q.filter(\.isNumber)), letters = q.filter(\.isLetter)
-        return Self.radioactive.filter { s in
+        return radioactive.filter { s in
             let symbol = (Elements.symbol(z: s.z) ?? "").lowercased(), name = (Elements.name(z: s.z) ?? "").lowercased()
-            let letterOK = letters.isEmpty || symbol == letters || name.hasPrefix(letters) || (letters.hasSuffix("m") && symbol == String(letters.dropLast()) && s.state > 0)
+            let letterOK = letters.isEmpty || symbol == letters || name.hasPrefix(letters)
+                || (s.state > 0 && letters.hasSuffix("m") && symbol == String(letters.dropLast()))
+                // The usual notation, 26mAl. Only with a mass number: "mo" alone means molybdenum, not oxygen isomers.
+                || (s.state > 0 && !digits.isEmpty && letters.hasPrefix("m") && symbol == String(letters.dropFirst()))
             let digitOK = digits.isEmpty || String(s.a).hasPrefix(digits)
             return letterOK && digitOK
         }
@@ -41,6 +44,7 @@ struct NuclidePickerSheet: View {
     }
 
     var body: some View {
+        let matches = Self.matches(query)
         NavigationStack {
             List {
                 if query.isEmpty {

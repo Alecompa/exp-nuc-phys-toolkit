@@ -1,0 +1,4108 @@
+{
+ "retrieved": "2026-12-22",
+ "facilities": [
+  {
+   "id": "luna-400",
+   "name": "LUNA 400 kV",
+   "institute": "INFN Laboratori Nazionali del Gran Sasso",
+   "city": "Assergi",
+   "country": "Italy",
+   "kind": "underground",
+   "machines": [
+    {
+     "name": "LUNA-400",
+     "type": "400 kV Cockcroft-Walton, single-ended, RF ion source",
+     "beams": "H+, He+",
+     "energyMinKeV": 150,
+     "energyMaxKeV": 400,
+     "energyNote": "keV per charge state; range over which the quoted currents apply (terminal maximum 400 kV)",
+     "currentNote": "up to 0.5 mA H and 0.25 mA He at target (150-400 keV)"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He"
+   ],
+   "instruments": [
+    "solid-target station",
+    "windowless gas-target station",
+    "massive lead shields",
+    "BGO detector",
+    "HPGe detectors"
+   ],
+   "background": "About 1400 m rock (3800 m w.e.); muon flux reduced by 1e6 and neutron flux by 1e3 with respect to surface",
+   "strengths": "Very low energies over long runs; 0.3 keV beam-energy accuracy, 100 eV energy spread, 5 eV/h stability",
+   "access": "",
+   "url": "https://pos.sissa.it/269/005/pdf",
+   "sources": [
+    "https://pos.sissa.it/269/005/pdf",
+    "https://arxiv.org/pdf/2512.19059",
+    "https://arxiv.org/pdf/2512.09735",
+    "https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2023.1291113/full"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "background",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "bellotti-3.5mv",
+   "name": "Bellotti Ion Beam Facility 3.5 MV",
+   "institute": "INFN Laboratori Nazionali del Gran Sasso",
+   "city": "Assergi",
+   "country": "Italy",
+   "kind": "underground",
+   "machines": [
+    {
+     "name": "Singletron 3.5 MV",
+     "type": "Inline Singletron (HVEE), single-ended",
+     "beams": "H+, 4He+, 12,13C+, 12,13C2+",
+     "energyMinKeV": 300,
+     "energyMaxKeV": 3500,
+     "energyNote": "keV per charge state (terminal 0.3-3.5 MV; 2+ carbon reaches twice the terminal energy)",
+     "currentNote": "max on target, TV 0.3-0.5 MV: p 500, He 300, C+ 100, C2+ 60 euA; TV 0.5-3.5 MV: p 1000, He 500, C+ 150, C2+ 100 euA"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He",
+    "12C",
+    "13C"
+   ],
+   "instruments": [
+    "high-sensitivity gamma spectrometers",
+    "neutron-shielding concrete bunker (80 cm walls)"
+   ],
+   "background": "1400 m rock (3800 m w.e.); cosmic background reduced by six orders of magnitude, neutrons by three",
+   "strengths": "Intense p, He and C beams underground; C+C fusion and (alpha,n) neutron sources",
+   "access": "Yearly calls on the facility web site (l.infn.it/bellotti); proposals evaluated by a dedicated Program Advisory Committee",
+   "url": "https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2023.1291113/full",
+   "sources": [
+    "https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2023.1291113/full",
+    "https://arxiv.org/pdf/2512.19059"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "background",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "felsenkeller",
+   "name": "Felsenkeller underground accelerator laboratory",
+   "institute": "Helmholtz-Zentrum Dresden-Rossendorf and TU Dresden",
+   "city": "Dresden",
+   "country": "Germany",
+   "kind": "underground",
+   "machines": [
+    {
+     "name": "5 MV Pelletron",
+     "type": "NEC 15SDH-2 Pelletron, tandem (external sputter source) or single-ended (internal RF source)",
+     "beams": "p and alpha (RF source), C and O and other heavier ions (sputter source)",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage up to 5 MV; beam energy depends on source mode and charge state",
+     "currentNote": "sputter-source beams up to 30 uA; RF-source p/He: 10-20 uA typical on target, about 30 uA alpha in long runs"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He",
+    "12C",
+    "16O"
+   ],
+   "instruments": [
+    "in-beam bunker with solid-target station",
+    "HPGe detectors",
+    "163% relative-efficiency HPGe for activity counting"
+   ],
+   "background": "45 m rock (about 140 m w.e.); muons reduced by 40, neutrons by about 200, Ge gamma background by about 100; with muon veto about twice deep-underground level",
+   "strengths": "Shallow-underground lab with C and O beams for inverse kinematics; 3He(a,g), 2H(p,g) and solar/BBN studies",
+   "access": "Scientific proposal reviewed by an independent scientific advisory board; open to users from any country, free of charge",
+   "url": "https://www.hzdr.de/db/Cms?pNid=1028",
+   "sources": [
+    "https://arxiv.org/pdf/2510.05651",
+    "https://arxiv.org/pdf/2412.19874",
+    "https://www.hzdr.de/db/Cms?pNid=1028",
+    "https://hzdr.de/db/Cms?pNid=1029"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "background",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "juna",
+   "name": "JUNA (Jinping Underground Nuclear Astrophysics)",
+   "institute": "China Jinping Underground Laboratory",
+   "city": "Sichuan Province",
+   "country": "China",
+   "kind": "underground",
+   "machines": [
+    {
+     "name": "JUNA 400 kV",
+     "type": "400 kV high-current accelerator with 2.45 GHz ECR source",
+     "beams": "H+, He+, He2+",
+     "energyMinKeV": 70,
+     "energyMaxKeV": 800,
+     "energyNote": "keV; 70-800 keV design range (He2+ doubles the energy per kV)",
+     "currentNote": "design 10 emA H+ and He+, 2 emA He2+; a 2025 review quotes up to 10 emA p and 6 emA 4He+"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He"
+   ],
+   "instruments": [
+    "4pi BGO gamma-ray detector",
+    "BGO and LaBr3 detector array",
+    "array of 24 3He neutron counters"
+   ],
+   "background": "About 2400 m marble (7620 m w.e.); cosmic-ray background about two orders of magnitude below Gran Sasso",
+   "strengths": "Highest beam current of the underground labs; 19F(p,ag), 19F(p,g), 25Mg(p,g), 13C(a,n)",
+   "access": "",
+   "url": "https://cjpl.tsinghua.edu.cn/info/Latest_News/1416",
+   "sources": [
+    "https://cjpl.tsinghua.edu.cn/info/Latest_News/1416",
+    "https://accelconf.web.cern.ch/hiat2022/talks/fr2i1_talk.pdf",
+    "https://arxiv.org/pdf/2512.09735"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "background",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "caspar",
+   "name": "CASPAR",
+   "institute": "University of Notre Dame, South Dakota School of Mines and Technology, Colorado School of Mines; Sanford Underground Research Facility",
+   "city": "Lead, South Dakota",
+   "country": "USA",
+   "kind": "underground",
+   "machines": [
+    {
+     "name": "1 MV JN Van de Graaff",
+     "type": "single-ended, gas-fed RF ion source",
+     "beams": "p, alpha",
+     "energyMinKeV": 150,
+     "energyMaxKeV": 1100,
+     "energyNote": "keV per charge state (terminal 150 kV to 1.1 MV)",
+     "currentNote": "200-250 uA on target"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He"
+   ],
+   "instruments": [
+    "windowless recirculating gas target",
+    "solid-target station",
+    "HPGe detectors",
+    "NaI(Tl) detectors",
+    "3He neutron counters"
+   ],
+   "background": "4850 ft level (about 1480 m, about 4300 m w.e.)",
+   "strengths": "STATUS: accelerator disassembled and put in storage (Sanford Lab news, May 2021), in hibernation mode in a collaboration talk of May 2024; not available until it is reinstalled. Energy range bridging LUNA-400 and higher energies",
+   "access": "",
+   "url": "https://indico.sanfordlab.org/event/68/contributions/1392/attachments/821/2054/Nuclear%20Astrophysics%20Underground%20%E2%80%93%20Status%20of%20CASPAR.pdf",
+   "sources": [
+    "https://indico.sanfordlab.org/event/68/contributions/1392/attachments/821/2054/Nuclear%20Astrophysics%20Underground%20%E2%80%93%20Status%20of%20CASPAR.pdf",
+    "https://arxiv.org/pdf/2512.09735",
+    "https://sanfordlab.org/news/caspar-collaboration-disassembles-accelerator"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "background",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "lnl",
+   "name": "Laboratori Nazionali di Legnaro",
+   "institute": "INFN",
+   "city": "Legnaro",
+   "country": "Italy",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "Tandem XTU",
+     "type": "tandem electrostatic, 14 MV terminal",
+     "beams": "stable ions, up to about A=50 for ALPI injection",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal 14 MV; light ions up to 22 MeV/u with ALPI",
+     "currentNote": ""
+    },
+    {
+     "name": "ALPI",
+     "type": "superconducting linac (post-accelerator of Tandem or PIAVE)",
+     "beams": "C to Pb",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "about 10 MeV per nucleon output",
+     "currentNote": ""
+    },
+    {
+     "name": "PIAVE",
+     "type": "ECR source and superconducting RFQ injector",
+     "beams": "50 < A < 208",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "injector to ALPI",
+     "currentNote": "up to hundreds of nA"
+    },
+    {
+     "name": "CN",
+     "type": "Van de Graaff, single-ended",
+     "beams": "light ions (1H+, 4He+ for irradiation)",
+     "energyMinKeV": 200,
+     "energyMaxKeV": 5500,
+     "energyNote": "keV per charge state; 0.2-5.5 MeV quoted for the irradiation line; terminal up to 6 MV",
+     "currentNote": "1-400 nA typical, up to 2 uA depending on energy"
+    },
+    {
+     "name": "AN2000",
+     "type": "Van de Graaff, single-ended",
+     "beams": "light ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "2 MV terminal",
+     "currentNote": ""
+    },
+    {
+     "name": "SPES cyclotron",
+     "type": "proton cyclotron, ISOL driver (under commissioning, 2024)",
+     "beams": "p",
+     "energyMinKeV": 30000,
+     "energyMaxKeV": 70000,
+     "energyNote": "keV; 30-70 MeV protons",
+     "currentNote": "design about 800 uA"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He",
+    "12C"
+   ],
+   "instruments": [
+    "AGATA",
+    "neutron irradiation lines at CN",
+    "AN2000 microbeam",
+    "SPES ISOL radioactive beams (in construction/commissioning)"
+   ],
+   "background": "",
+   "strengths": "Heavy-ion spectroscopy (AGATA) and reactions; low-energy CN and AN2000 for astrophysics and applications",
+   "access": "Proposals to the INFN-LNL PAC (Tandem-ALPI-PIAVE, CN and AN2000); next meeting listed 25-29 January 2027",
+   "url": "https://www.lnl.infn.it/en/pac-2/",
+   "sources": [
+    "https://indico.ifj.edu.pl/event/1122/contributions/4077/attachments/1707/3026/LNL_accelerator_facilities.pdf",
+    "https://www.lnl.infn.it/en/pac-2/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "lns",
+   "name": "Laboratori Nazionali del Sud",
+   "institute": "INFN",
+   "city": "Catania",
+   "country": "Italy",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "Tandem",
+     "type": "13.5 MV tandem",
+     "beams": "stable and long-lived radioactive ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "13.5 MV terminal",
+     "currentNote": ""
+    },
+    {
+     "name": "K800 superconducting cyclotron",
+     "type": "three-sector compact cyclotron (under upgrade)",
+     "beams": "ions with q/A 0.1-0.5",
+     "energyMinKeV": 10000,
+     "energyMaxKeV": 80000,
+     "energyNote": "keV per nucleon (10-80 MeV/u), pre-upgrade range",
+     "currentNote": "upgrade target 2-10 kW for A<=40 above 15 MeV/u"
+    }
+   ],
+   "projectiles": [
+    "12C",
+    "18O",
+    "20Ne"
+   ],
+   "instruments": [
+    "MAGNEX spectrometer",
+    "CHIMERA",
+    "FARCOS",
+    "CT2000 scattering chamber",
+    "FraISe in-flight separator (construction)"
+   ],
+   "background": "",
+   "strengths": "STATUS: cyclotron dismantled in 2021 for upgrade; reassembly and commissioning reported in October 2025; check current beam availability",
+   "access": "",
+   "url": "https://link.springer.com/article/10.1140/epjp/s13360-023-04358-7",
+   "sources": [
+    "https://link.springer.com/article/10.1140/epjp/s13360-023-04358-7",
+    "https://indico.jacow.org/event/96/contributions/11825/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "circe",
+   "name": "CIRCE Tandem Accelerator Laboratory (ERNA)",
+   "institute": "Universita degli Studi della Campania Luigi Vanvitelli",
+   "city": "Caserta",
+   "country": "Italy",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "3 MV tandem",
+     "type": "NEC 9SDH-2 Pelletron tandem, two Cs-sputter sources",
+     "beams": "stable beams and 7Be",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "3 MV terminal",
+     "currentNote": "intense beams; value not quoted"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He",
+    "7Be",
+    "12C"
+   ],
+   "instruments": [
+    "ERNA recoil mass separator",
+    "GASTLY silicon/gas detector array",
+    "AMS system"
+   ],
+   "background": "",
+   "strengths": "Proton and alpha capture in inverse kinematics with ERNA (12C(a,g)16O); intense 7Be beam; 12C+12C",
+   "access": "Beam time request form on the Tandem Accelerator Laboratory web pages",
+   "url": "https://www.circe.unicampania.it/index.php/homepage/tandem",
+   "sources": [
+    "https://www.circe.unicampania.it/index.php/homepage/tandem",
+    "https://www.circe.unicampania.it/index.php/tandem-description",
+    "https://arxiv.org/pdf/1902.05262",
+    "https://www.matfis.unicampania.it/dipartimento/strutture-del-dipartimento/laboratori/circe-laboratory"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "atomki",
+   "name": "Atomki Accelerator Centre",
+   "institute": "HUN-REN Institute for Nuclear Research (ATOMKI)",
+   "city": "Debrecen",
+   "country": "Hungary",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "Tandetron",
+     "type": "2 MV HVEE Medium-Current Plus Tandetron",
+     "beams": "p, He, heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "2 MV terminal; for astrophysics beam energy can be set between 200 keV and 4 MeV",
+     "currentNote": "H+ 200 euA, He2+ 40 euA (specification); several tens of uA"
+    },
+    {
+     "name": "MGC-20 cyclotron (protons)",
+     "type": "variable-energy compact cyclotron",
+     "beams": "p",
+     "energyMinKeV": 2500,
+     "energyMaxKeV": 18000,
+     "energyNote": "keV",
+     "currentNote": "40 uA"
+    },
+    {
+     "name": "MGC-20 cyclotron (deuterons)",
+     "type": "variable-energy compact cyclotron",
+     "beams": "d",
+     "energyMinKeV": 1000,
+     "energyMaxKeV": 10000,
+     "energyNote": "keV",
+     "currentNote": "40 uA"
+    },
+    {
+     "name": "MGC-20 cyclotron (3He)",
+     "type": "variable-energy compact cyclotron",
+     "beams": "3He++",
+     "energyMinKeV": 4000,
+     "energyMaxKeV": 27000,
+     "energyNote": "keV total",
+     "currentNote": "10 uA"
+    },
+    {
+     "name": "MGC-20 cyclotron (alpha)",
+     "type": "variable-energy compact cyclotron",
+     "beams": "4He",
+     "energyMinKeV": 2000,
+     "energyMaxKeV": 20000,
+     "energyNote": "keV total",
+     "currentNote": "20 uA"
+    },
+    {
+     "name": "VdG-5",
+     "type": "5 MV Van de Graaff",
+     "beams": "",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "5 MV terminal",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "3He",
+    "4He",
+    "12C",
+    "16O"
+   ],
+   "instruments": [
+    "activation and in-beam setups",
+    "external beam for activation"
+   ],
+   "background": "",
+   "strengths": "Activation cross sections for astrophysics (p and alpha induced); wide light-ion energy coverage",
+   "access": "Beam time requests under the rules of the Accelerator Centre (PAC); see the institute PAC page",
+   "url": "https://atomki.hu/en/pac",
+   "sources": [
+    "https://atomki.hu/en/instruments/view/42",
+    "https://tandetron.atomki.hu/atomki-tandetron-en.pdf",
+    "https://atomki.hu/en/instruments/view/43",
+    "https://tandetron.atomki.hu/2021/02/22/the-atomki-accelerator-centre/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "notre-dame",
+   "name": "Nuclear Science Laboratory",
+   "institute": "Institute for Structure and Nuclear Astrophysics, University of Notre Dame",
+   "city": "Notre Dame, Indiana",
+   "country": "USA",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "FN tandem",
+     "type": "10 MV FN Pelletron tandem",
+     "beams": "ions from negative source",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "10 MV maximum terminal",
+     "currentNote": ""
+    },
+    {
+     "name": "Sta. ANA 5U",
+     "type": "5 MV single-ended Pelletron, ECR source in terminal",
+     "beams": "light and heavy ions, several charge states",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "5 MV maximum terminal",
+     "currentNote": ""
+    },
+    {
+     "name": "St. Andre",
+     "type": "3 MV Pelletron tandem",
+     "beams": "H, He",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "3 MV maximum terminal; applications (PIXE, PIGE, RBS)",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He"
+   ],
+   "instruments": [
+    "St. George recoil separator",
+    "TwinSOL radioactive beam facility",
+    "HECTOR",
+    "GEORGINA",
+    "RHINO",
+    "AMS"
+   ],
+   "background": "",
+   "strengths": "Stable-beam nuclear astrophysics including inverse-kinematics capture with St. George",
+   "access": "Beam requests through the ISNAP facility pages",
+   "url": "https://isnap.nd.edu/research/facility/",
+   "sources": [
+    "https://isnap.nd.edu/research/facility/",
+    "https://isnap.nd.edu/research/facility/accelerator/",
+    "https://isnap.nd.edu/about/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "tunl-lena",
+   "name": "TUNL (LENA, tandem, Enge spectrograph)",
+   "institute": "Triangle Universities Nuclear Laboratory",
+   "city": "Durham, North Carolina",
+   "country": "USA",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "LENA ECR accelerator",
+     "type": "high-current ECR accelerator (upgrade to 20 mA design)",
+     "beams": "p",
+     "energyMinKeV": null,
+     "energyMaxKeV": 240,
+     "energyNote": "keV",
+     "currentNote": "more than 4 mA on target up to 240 keV before upgrade; design 20 mA with about 10% duty cycle"
+    },
+    {
+     "name": "LENA 2 MV Singletron",
+     "type": "single-ended Singletron, pulsable",
+     "beams": "H+, He+",
+     "energyMinKeV": null,
+     "energyMaxKeV": 2000,
+     "energyNote": "keV per charge state (2 MV)",
+     "currentNote": "about 0.5-2 mA below 1 MeV, 2 mA above"
+    },
+    {
+     "name": "FN tandem",
+     "type": "10 MV tandem Van de Graaff",
+     "beams": "H, He, heavy ions; secondary neutrons",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "10 MV maximum terminal",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He"
+   ],
+   "instruments": [
+    "gamma-gamma coincidence spectrometer",
+    "Enge split-pole spectrograph",
+    "seven tandem beam lines"
+   ],
+   "background": "LENA uses a gamma-gamma coincidence spectrometer and pulsed beams to suppress background",
+   "strengths": "Very high current low-energy capture; indirect spectroscopy with the Enge",
+   "access": "",
+   "url": "https://tunl.duke.edu/research/our-facilities",
+   "sources": [
+    "https://tunl.duke.edu/research/our-facilities",
+    "https://arxiv.org/pdf/2211.10327"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "background",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "higs",
+   "name": "HIgS (High Intensity Gamma-ray Source)",
+   "institute": "Triangle Universities Nuclear Laboratory, Duke FEL Laboratory",
+   "city": "Durham, North Carolina",
+   "country": "USA",
+   "kind": "photon",
+   "machines": [
+    {
+     "name": "HIgS",
+     "type": "Compton backscattering of storage-ring FEL photons",
+     "beams": "polarized quasi-monoenergetic gamma",
+     "energyMinKeV": 1000,
+     "energyMaxKeV": 100000,
+     "energyNote": "keV photon energy; laboratory page says 1-100 MeV, a 2020 flux table lists up to 110 MeV",
+     "currentNote": "typical about 1e9 gamma/s; high-flux table up to a few 1e9 total"
+    }
+   ],
+   "projectiles": [
+    "gamma"
+   ],
+   "instruments": [
+    "Clover array (HPGe clovers and CeBr3)"
+   ],
+   "background": "",
+   "strengths": "Nuclear resonance fluorescence and photodisintegration with polarized beams",
+   "access": "Proposals to the HIGS PAC (HIGS PAC 2026 listed on the TUNL site)",
+   "url": "https://tunl.duke.edu/research/our-facilities",
+   "sources": [
+    "https://tunl.duke.edu/research/our-facilities",
+    "https://arxiv.org/pdf/2211.10327",
+    "https://tunl.duke.edu/sites/tunl.duke.edu/files/documents/HIGSBeamParameters.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "triumf-isac",
+   "name": "TRIUMF ISAC (DRAGON)",
+   "institute": "TRIUMF",
+   "city": "Vancouver",
+   "country": "Canada",
+   "kind": "radioactive",
+   "machines": [
+    {
+     "name": "ISAC-I",
+     "type": "RFQ and drift-tube linac on ISOL beams",
+     "beams": "radioactive and stable ions, 3<=A/q<=6 after DTL",
+     "energyMinKeV": 150,
+     "energyMaxKeV": 1530,
+     "energyNote": "keV per nucleon",
+     "currentNote": ""
+    },
+    {
+     "name": "ISAC-II",
+     "type": "superconducting linac",
+     "beams": "radioactive ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "keV per nucleon; from 1.5 MeV/u to above 6.5 MeV/u (A/q=6) or 16 MeV/u (A/q=2)",
+     "currentNote": ""
+    },
+    {
+     "name": "500 MeV cyclotron",
+     "type": "ISOL driver",
+     "beams": "p",
+     "energyMinKeV": 500000,
+     "energyMaxKeV": 500000,
+     "energyNote": "keV",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "7Be"
+   ],
+   "instruments": [
+    "DRAGON recoil separator with windowless gas target"
+   ],
+   "background": "",
+   "strengths": "Direct radiative capture with radioactive beams in inverse kinematics",
+   "access": "Proposals to the TRIUMF Experiments Evaluation Committee (EEC) through the online submission system",
+   "url": "https://triumf.ca/wp-content/uploads/2025/01/EEC-Online-Submission-Instructions.pdf",
+   "sources": [
+    "https://accelconf.web.cern.ch/linac2022/papers/fr1aa03.pdf",
+    "https://arxiv.org/pdf/2209.06472",
+    "https://triumf.ca/wp-content/uploads/2025/01/EEC-Online-Submission-Instructions.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "isolde",
+   "name": "ISOLDE / HIE-ISOLDE",
+   "institute": "CERN",
+   "city": "Geneva",
+   "country": "Switzerland",
+   "kind": "radioactive",
+   "machines": [
+    {
+     "name": "HIE-ISOLDE",
+     "type": "superconducting linac after REX",
+     "beams": "radioactive ions from over 70 elements",
+     "energyMinKeV": 450,
+     "energyMaxKeV": 10000,
+     "energyNote": "keV per nucleon; variable down to 0.45 MeV/u, close to 10 MeV/u",
+     "currentNote": ""
+    },
+    {
+     "name": "PS Booster",
+     "type": "proton driver for ISOL targets",
+     "beams": "p",
+     "energyMinKeV": 1000000,
+     "energyMaxKeV": 2000000,
+     "energyNote": "keV; 1-2 GeV",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [],
+   "instruments": [
+    "experiment stations for low-energy and post-accelerated beams"
+   ],
+   "background": "",
+   "strengths": "Very large variety of ISOL beams; direct-reaction studies with post-accelerated beams up to about 10 MeV/u",
+   "access": "Proposals to the CERN INTC (three meetings per year)",
+   "url": "https://isolde.cern/",
+   "sources": [
+    "https://isolde.cern/",
+    "https://arxiv.org/pdf/1707.05129",
+    "https://committees.web.cern.ch/intc"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "ntof",
+   "name": "n_TOF",
+   "institute": "CERN",
+   "city": "Geneva",
+   "country": "Switzerland",
+   "kind": "neutron",
+   "machines": [
+    {
+     "name": "EAR1",
+     "type": "time-of-flight, 185 m flight path",
+     "beams": "neutrons",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "sub-thermal to GeV; driven by 20 GeV/c protons",
+     "currentNote": ""
+    },
+    {
+     "name": "EAR2",
+     "type": "time-of-flight, 20 m vertical flight path",
+     "beams": "neutrons",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "high instantaneous flux",
+     "currentNote": ""
+    },
+    {
+     "name": "NEAR",
+     "type": "station about 3 m from the spallation target",
+     "beams": "neutrons",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "n"
+   ],
+   "instruments": [
+    "EAR1",
+    "EAR2",
+    "NEAR"
+   ],
+   "background": "",
+   "strengths": "Neutron-induced cross sections over a very wide energy range, for astrophysics, nuclear technology and medicine",
+   "access": "Proposals to the CERN INTC (three meetings per year)",
+   "url": "https://arxiv.org/pdf/2505.00042",
+   "sources": [
+    "https://arxiv.org/pdf/2505.00042",
+    "https://committees.web.cern.ch/intc",
+    "https://isolde.cern/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "ganil-spiral2",
+   "name": "GANIL / SPIRAL2",
+   "institute": "GANIL",
+   "city": "Caen",
+   "country": "France",
+   "kind": "radioactive",
+   "machines": [
+    {
+     "name": "CSS1 and CSS2",
+     "type": "separated-sector cyclotrons",
+     "beams": "stable ions",
+     "energyMinKeV": 13500,
+     "energyMaxKeV": 100000,
+     "energyNote": "keV per nucleon",
+     "currentNote": ""
+    },
+    {
+     "name": "C01 and C02",
+     "type": "compact cyclotrons",
+     "beams": "stable ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": 1000,
+     "energyNote": "keV per nucleon (below 1 MeV/u)",
+     "currentNote": ""
+    },
+    {
+     "name": "SPIRAL1 (CIME)",
+     "type": "compact cyclotron for radioactive beams",
+     "beams": "radioactive ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": 25000,
+     "energyNote": "keV per nucleon (below 25 MeV/u)",
+     "currentNote": ""
+    },
+    {
+     "name": "SPIRAL2 linac",
+     "type": "superconducting linac",
+     "beams": "p, d, He, heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": 40000,
+     "energyNote": "keV; 33 MeV p, 40 MeV d total, heavy ions below 14.5 MeV/u",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "4He"
+   ],
+   "instruments": [
+    "NFS neutron area (separate entry)",
+    "S3 area"
+   ],
+   "background": "",
+   "strengths": "Stable beams from Fermi-energy cyclotrons plus SPIRAL radioactive beams",
+   "access": "Calls for proposals evaluated by the GANIL Program Advisory Committee",
+   "url": "https://www.ganil-spiral2.eu/scientists/ganil-spiral-2-facilities/accelerators/",
+   "sources": [
+    "https://www.ganil-spiral2.eu/scientists/ganil-spiral-2-facilities/accelerators/",
+    "https://arxiv.org/pdf/2110.02282",
+    "https://www.ganil-spiral2.eu/scientists/running-an-experiment-in-ganil/proposing-an-experiment/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "nfs",
+   "name": "NFS (Neutrons For Science)",
+   "institute": "GANIL / SPIRAL2",
+   "city": "Caen",
+   "country": "France",
+   "kind": "neutron",
+   "machines": [
+    {
+     "name": "NFS",
+     "type": "p or d from SPIRAL2 linac on Li or Be converter, time of flight up to 30 m",
+     "beams": "neutrons",
+     "energyMinKeV": 100,
+     "energyMaxKeV": 40000,
+     "energyNote": "keV neutron energy; continuous and quasi-monoenergetic spectra",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "n"
+   ],
+   "instruments": [
+    "28 m time-of-flight hall"
+   ],
+   "background": "",
+   "strengths": "Intense fast neutrons from 100 keV to 40 MeV",
+   "access": "",
+   "url": "https://atrium.in2p3.fr/nuxeo/nxfile/default/88800beb-9b2c-4cc2-92fe-db17cab3f424/blobholder:0/nfs_en.pdf",
+   "sources": [
+    "https://atrium.in2p3.fr/nuxeo/nxfile/default/88800beb-9b2c-4cc2-92fe-db17cab3f424/blobholder:0/nfs_en.pdf",
+    "https://arxiv.org/pdf/2110.02282"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "gsi-storage-rings",
+   "name": "GSI/FAIR storage rings (ESR, CRYRING@ESR)",
+   "institute": "GSI Helmholtzzentrum",
+   "city": "Darmstadt",
+   "country": "Germany",
+   "kind": "storage ring",
+   "machines": [
+    {
+     "name": "ESR",
+     "type": "heavy-ion storage and cooler ring, 108.36 m, 10 Tm",
+     "beams": "He to U",
+     "energyMinKeV": null,
+     "energyMaxKeV": 560000,
+     "energyNote": "keV per nucleon (uranium); experiments usually near 300 MeV/u",
+     "currentNote": ""
+    },
+    {
+     "name": "CRYRING@ESR",
+     "type": "low-energy storage ring, 0.054-1.44 Tm",
+     "beams": "all GSI ion species",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "decelerates heavy ions to a few 100 keV/u; 30 MeV maximum for protons",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "4He",
+    "238U"
+   ],
+   "instruments": [
+    "electron coolers",
+    "CRYRING gas-jet target",
+    "Schottky mass spectrometry"
+   ],
+   "background": "ultra-high vacuum about 1e-11 mbar (ESR)",
+   "strengths": "Stored, cooled highly charged and exotic ions; in-ring reaction studies",
+   "access": "Proposals to the GSI G-PAC",
+   "url": "https://www.gsi.de/en/work/research/appamml/atomic-quantum-fundamental-physics/experimental-facilities/esr",
+   "sources": [
+    "https://www.gsi.de/en/work/research/appamml/atomic-quantum-fundamental-physics/experimental-facilities/esr",
+    "https://www.gsi.de/en/work/research/appamml/atomic-quantum-fundamental-physics/experimental-facilities/cryringesr"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "background",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "frib",
+   "name": "FRIB",
+   "institute": "Facility for Rare Isotope Beams, Michigan State University",
+   "city": "East Lansing",
+   "country": "USA",
+   "kind": "radioactive",
+   "machines": [
+    {
+     "name": "Driver linac (fast beams)",
+     "type": "superconducting heavy-ion linac with fragmentation target",
+     "beams": "up to uranium",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "keV per nucleon; 238U at 177 MeV/u on the production target (April 2026)",
+     "currentNote": "20 kW 238U on target; 30 kW operation offered in fall 2026"
+    },
+    {
+     "name": "ReA3 / ReA6",
+     "type": "reaccelerator linac",
+     "beams": "rare isotopes",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "6 MeV/u for charge-to-mass ratio 1/4 (ReA6); 3 MeV/u for ReA3",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "238U"
+   ],
+   "instruments": [
+    "SECAR recoil separator",
+    "SOLARIS",
+    "S800 spectrograph",
+    "FRIB Decay Station initiator",
+    "MoNA-LISA with Sweeper magnet",
+    "BECOLA",
+    "LEBIT"
+   ],
+   "background": "",
+   "strengths": "Widest reach of rare isotopes; SECAR for rp-process capture",
+   "access": "Proposals to the FRIB Program Advisory Committee",
+   "url": "https://indico.triumf.ca/event/861/contributions/7748/attachments/5334/7949/202604_FRIB_IUPAP.pdf",
+   "sources": [
+    "https://indico.triumf.ca/event/861/contributions/7748/attachments/5334/7949/202604_FRIB_IUPAP.pdf",
+    "https://accelconf.web.cern.ch/napac2022/papers/weye2.pdf",
+    "https://arxiv.org/pdf/2410.06144"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "alto",
+   "name": "ALTO",
+   "institute": "IJCLab",
+   "city": "Orsay",
+   "country": "France",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "Tandem",
+     "type": "15 MV electrostatic tandem",
+     "beams": "p to heavy ions, 3He, 14C, clusters",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "15 MV terminal",
+     "currentNote": ""
+    },
+    {
+     "name": "Electron linac",
+     "type": "photofission of 238U for ISOL radioactive beams",
+     "beams": "low-energy radioactive ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "3He",
+    "14C"
+   ],
+   "instruments": [
+    "split-pole spectrometer",
+    "LICORNE directional neutron converter",
+    "low-energy RIB lines"
+   ],
+   "background": "",
+   "strengths": "Rare stable beams (3He, 14C), transfer reactions with the split-pole, directional neutrons",
+   "access": "Beam time through the ALTO Programme Advisory Committee",
+   "url": "https://www.ijclab.in2p3.fr/en/platforms/alto/",
+   "sources": [
+    "https://www.ijclab.in2p3.fr/en/platforms/alto/",
+    "https://alto.ijclab.in2p3.fr/en/overview/",
+    "https://alto.ijclab.in2p3.fr/en/instruments/tandem/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "cologne",
+   "name": "Cologne 10 MV FN Tandem",
+   "institute": "Institute for Nuclear Physics, University of Cologne",
+   "city": "Cologne",
+   "country": "Germany",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "FN tandem",
+     "type": "10 MV FN tandem, pelletron charging",
+     "beams": "any species forming negative ions; He via duoplasmatron",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "10 MV maximum terminal",
+     "currentNote": "nA to uA over several days"
+    },
+    {
+     "name": "6 MV Tandetron",
+     "type": "AMS only",
+     "beams": "AMS isotopes",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "6 MV",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He"
+   ],
+   "instruments": [
+    "HORUS HPGe array",
+    "silicon particle detectors"
+   ],
+   "background": "",
+   "strengths": "Reaction rates, lifetimes and structure with particle-gamma coincidences",
+   "access": "On request; transnational access has been offered through ChETEC-INFRA",
+   "url": "https://ikp.uni-koeln.de/en/institute/facilities/10-mv-fn-tandem-accelerator",
+   "sources": [
+    "https://ikp.uni-koeln.de/en/institute/facilities/10-mv-fn-tandem-accelerator",
+    "https://www.chetec-infra.eu/ta/tna-labs/uoc/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "hzdr-ibc",
+   "name": "Ion Beam Center (IBC)",
+   "institute": "Helmholtz-Zentrum Dresden-Rossendorf",
+   "city": "Dresden",
+   "country": "Germany",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "6 MV Tandetron",
+     "type": "tandem",
+     "beams": "almost all stable elements A=1-197 (no Ne, Ar, Kr, Xe)",
+     "energyMinKeV": 600,
+     "energyMaxKeV": 50000,
+     "energyNote": "keV ion energy (about 0.6-50 MeV)",
+     "currentNote": ""
+    },
+    {
+     "name": "3 MV Tandetron",
+     "type": "tandem with microbeam",
+     "beams": "stable ions",
+     "energyMinKeV": 300,
+     "energyMaxKeV": 20000,
+     "energyNote": "keV ion energy (about 0.3-20 MeV)",
+     "currentNote": ""
+    },
+    {
+     "name": "2 MV Van de Graaff",
+     "type": "single-ended",
+     "beams": "H, He",
+     "energyMinKeV": null,
+     "energyMaxKeV": 2000,
+     "energyNote": "keV per charge state (2 MV)",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He"
+   ],
+   "instruments": [
+    "RBS, NRA, ERDA, PIXE/PIGE stations",
+    "AMS"
+   ],
+   "background": "",
+   "strengths": "Target characterisation and implantation (not a low-background facility)",
+   "access": "Proposals through the HZDR GATE system",
+   "url": "https://www.hzdr.de/db/Cms?pOid=41230",
+   "sources": [
+    "https://www.hzdr.de/db/Cms?pOid=41230",
+    "https://www.hzdr.de/db/Cms?pNid=306",
+    "https://www.hzdr.de/db/Cms?pOid=61843&pNid=1016"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "jyvaskyla",
+   "name": "JYFL Accelerator Laboratory",
+   "institute": "University of Jyvaskyla",
+   "city": "Jyväskylä",
+   "country": "Finland",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "K130 cyclotron",
+     "type": "isochronous heavy-ion cyclotron",
+     "beams": "light and heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "up to 130 q^2/A MeV",
+     "currentNote": ""
+    },
+    {
+     "name": "MCC30/15 (protons)",
+     "type": "small cyclotron",
+     "beams": "p",
+     "energyMinKeV": 18000,
+     "energyMaxKeV": 30000,
+     "energyNote": "keV",
+     "currentNote": ""
+    },
+    {
+     "name": "MCC30/15 (deuterons)",
+     "type": "small cyclotron",
+     "beams": "d",
+     "energyMinKeV": 9000,
+     "energyMaxKeV": 15000,
+     "energyNote": "keV",
+     "currentNote": ""
+    },
+    {
+     "name": "Pelletron",
+     "type": "1.7 MV tandem, materials physics",
+     "beams": "",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "1.7 MV terminal",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d"
+   ],
+   "instruments": [
+    "IGISOL",
+    "MARA",
+    "RITU"
+   ],
+   "background": "",
+   "strengths": "Ion-guide radioactive beams (masses, decay spectroscopy) and recoil separators",
+   "access": "Two calls per year, deadlines 15 March and 15 September, reviewed by the PAC",
+   "url": "https://www.jyu.fi/en/science/accelerator-laboratory/facilities-and-instruments/beam-time-access-and-schedule",
+   "sources": [
+    "https://www.jyu.fi/en/science/accelerator-laboratory/facilities-and-instruments/accelerators-and-ion-sources",
+    "https://www.jyu.fi/en/science/accelerator-laboratory/facilities-and-instruments/beam-time-access-and-schedule",
+    "https://www.jyu.fi/fi/media/13180"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "ribf",
+   "name": "RIKEN RI Beam Factory",
+   "institute": "RIKEN Nishina Center",
+   "city": "Wako, Saitama",
+   "country": "Japan",
+   "kind": "radioactive",
+   "machines": [
+    {
+     "name": "SRC cascade",
+     "type": "injectors (AVF, RILAC, RILAC2) and ring cyclotrons RRC, fRC, IRC, SRC",
+     "beams": "H to U",
+     "energyMinKeV": null,
+     "energyMaxKeV": 345000,
+     "energyNote": "keV per nucleon (up to 345 MeV/u)",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "18O",
+    "48Ca",
+    "238U"
+   ],
+   "instruments": [
+    "BigRIPS in-flight separator"
+   ],
+   "background": "",
+   "strengths": "Intense fast rare-isotope beams by fragmentation and in-flight fission",
+   "access": "",
+   "url": "https://proceedings.jacow.org/cyclotrons2019/papers/mob01.pdf",
+   "sources": [
+    "https://proceedings.jacow.org/cyclotrons2019/papers/mob01.pdf",
+    "https://accelconf.web.cern.ch/IPAC2013/papers/frxcb201.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "crib",
+   "name": "CRIB",
+   "institute": "Center for Nuclear Study, University of Tokyo (at RIKEN)",
+   "city": "Wako, Saitama",
+   "country": "Japan",
+   "kind": "radioactive",
+   "machines": [
+    {
+     "name": "AVF cyclotron + CRIB",
+     "type": "K=70 AVF primary beam, cryogenic gas target, in-flight separator",
+     "beams": "low-mass radioactive ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "primary heavy ions up to about 12 MeV/u",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [],
+   "instruments": [
+    "CRIB separator with Wien filter",
+    "PPAC and MCP beam detectors",
+    "silicon telescopes",
+    "active target",
+    "gas targets"
+   ],
+   "background": "",
+   "strengths": "Low-energy radioactive beams for direct and indirect astrophysics measurements",
+   "access": "Experimental proposal for CRIB (contact the CNS group)",
+   "url": "https://www.cns.s.u-tokyo.ac.jp/crib/crib-new/home-en/index.html",
+   "sources": [
+    "https://arxiv.org/pdf/1010.4928",
+    "https://www.cns.s.u-tokyo.ac.jp/crib/crib-new/home-en/index.html",
+    "https://www.cns.s.u-tokyo.ac.jp/en/research/equipments/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "ithemba",
+   "name": "iThemba LABS",
+   "institute": "National Research Foundation",
+   "city": "Cape Town",
+   "country": "South Africa",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "K200 separated-sector cyclotron",
+     "type": "with solid-pole injector cyclotrons",
+     "beams": "light and heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": 200000,
+     "energyNote": "keV; 200 MeV protons",
+     "currentNote": ""
+    },
+    {
+     "name": "3 MV Tandetron",
+     "type": "tandem (Cape Town), IBA and astrophysics",
+     "beams": "",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "3 MV terminal",
+     "currentNote": ""
+    },
+    {
+     "name": "6 MV tandem",
+     "type": "tandem (Johannesburg), AMS and IBA",
+     "beams": "",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "6 MV terminal",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "4He"
+   ],
+   "instruments": [
+    "K600 magnetic spectrometer",
+    "AFRODITE HPGe array",
+    "LaBr3:Ce detectors",
+    "neutron beam line 30-200 MeV"
+   ],
+   "background": "",
+   "strengths": "High-resolution light-ion spectrometer (K600) for level and resonance spectroscopy",
+   "access": "Proposals through pac.tlabs.ac.za",
+   "url": "https://indico.tlabs.ac.za/event/71/contributions/1089/attachments/560/606/Wiedeking_M.pdf",
+   "sources": [
+    "https://indico.cern.ch/event/1229551/contributions/5525333/attachments/2724404/4734271/ACP2023_Mlungisi_Nkosi_29Sept2023.pdf",
+    "https://indico.tlabs.ac.za/event/71/contributions/1089/attachments/560/606/Wiedeking_M.pdf",
+    "https://indico.cern.ch/event/367368/contributions/1783345/attachments/730367/1002135/Mullins-HEPP-Workshop-2015.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "anu-hiaf",
+   "name": "Heavy Ion Accelerator Facility",
+   "institute": "Australian National University",
+   "city": "Canberra",
+   "country": "Australia",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "14UD",
+     "type": "tandem Pelletron, 15 MV",
+     "beams": "hydrogen to plutonium",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "15 MV terminal",
+     "currentNote": ""
+    },
+    {
+     "name": "Superconducting linac",
+     "type": "booster after the 14UD",
+     "beams": "",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "adds 6 MV equivalent",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p"
+   ],
+   "instruments": [
+    "eleven beamlines",
+    "Enge split-pole spectrograph (AMS)"
+   ],
+   "background": "",
+   "strengths": "Fusion, fission, structure, astrophysics and AMS",
+   "access": "",
+   "url": "https://hiaf.anu.edu.au/capabilities/",
+   "sources": [
+    "https://hiaf.anu.edu.au/capabilities/",
+    "https://science.anu.edu.au/research/facilities/heavy-ion-accelerator-facility"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "atlas",
+   "name": "ATLAS",
+   "institute": "Argonne National Laboratory",
+   "city": "Lemont, Illinois",
+   "country": "USA",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "ATLAS linac",
+     "type": "superconducting heavy-ion linac",
+     "beams": "stable H to U, in-flight light radioactive beams, CARIBU fission fragments",
+     "energyMinKeV": null,
+     "energyMaxKeV": 17000,
+     "energyNote": "keV per nucleon (maximum 17 MeV/u, Wikipedia)",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p"
+   ],
+   "instruments": [
+    "HELIOS",
+    "Enge spectrograph",
+    "X-Array",
+    "RAISOR in-flight separator",
+    "CARIBU"
+   ],
+   "background": "",
+   "strengths": "Coulomb-barrier stable and radioactive beams; transfer reactions in HELIOS",
+   "access": "Proposals reviewed by the ATLAS Program Advisory Committee",
+   "url": "https://www.phy.anl.gov/atlas/",
+   "sources": [
+    "https://www.phy.anl.gov/atlas/",
+    "https://en.wikipedia.org/wiki/Argonne_Tandem_Linear_Accelerator_System"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "texas-am",
+   "name": "Cyclotron Institute",
+   "institute": "Texas A&M University",
+   "city": "College Station",
+   "country": "USA",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "K500",
+     "type": "superconducting cyclotron",
+     "beams": "stable ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": 60000,
+     "energyNote": "keV per nucleon; 2005 database entry lists 16O at 60 and 40Ar at 40 MeV/u",
+     "currentNote": ""
+    },
+    {
+     "name": "K150",
+     "type": "conventional 88-inch cyclotron, driver for reaccelerated radioactive beams",
+     "beams": "stable ions, H-/D-",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "16O",
+    "40Ar"
+   ],
+   "instruments": [
+    "MARS recoil spectrometer",
+    "MDM spectrometer",
+    "NIMROD"
+   ],
+   "background": "",
+   "strengths": "MARS in-flight secondary beams for indirect astrophysics",
+   "access": "Beamtime request on the institute web site",
+   "url": "https://cyclotron.tamu.edu/facilities/",
+   "sources": [
+    "https://cyclotron.tamu.edu/facilities/",
+    "https://epaper.kek.jp/cyclotrons2016/papers/tha04.pdf",
+    "https://AccelConf.web.cern.ch/c04/data/CdataTest/PDFs/C51.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "fsu",
+   "name": "John D. Fox Laboratory",
+   "institute": "Florida State University",
+   "city": "Tallahassee, Florida",
+   "country": "USA",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "Super-FN tandem",
+     "type": "9 MV tandem Van de Graaff",
+     "beams": "p to heavy ions, incl. 3He and 14C",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "9 MV terminal",
+     "currentNote": ""
+    },
+    {
+     "name": "Superconducting linac",
+     "type": "12 split-ring resonators",
+     "beams": "",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "8 MV; energy boost available in target room 2",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "3He",
+    "4He",
+    "14C"
+   ],
+   "instruments": [
+    "Super-Enge split-pole spectrograph",
+    "RESOLUT radioactive beam line",
+    "ANASEN",
+    "CATRiNA neutron detectors",
+    "CLARION2-TRINITY",
+    "CeBrA"
+   ],
+   "background": "",
+   "strengths": "Light-ion transfer with particle-gamma coincidences at the split-pole",
+   "access": "",
+   "url": "https://fsunuc.physics.fsu.edu/research/sources_accelerators/",
+   "sources": [
+    "https://fsunuc.physics.fsu.edu/research/sources_accelerators/",
+    "https://arxiv.org/pdf/2412.10550"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "ohio",
+   "name": "Edwards Accelerator Laboratory",
+   "institute": "Ohio University",
+   "city": "Athens, Ohio",
+   "country": "USA",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "4.5 MV tandem",
+     "type": "T-type tandem Pelletron",
+     "beams": "H, He, Li, C isotopes",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal about 1-4.6 MV",
+     "currentNote": "about uA DC; pulsed with ns timing"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "3He",
+    "4He"
+   ],
+   "instruments": [
+    "beam swinger with neutron time-of-flight tunnel",
+    "six target stations"
+   ],
+   "background": "",
+   "strengths": "Neutron time of flight; quasi-monoenergetic neutrons about 0.5-25 MeV",
+   "access": "",
+   "url": "https://arxiv.org/pdf/1707.04255",
+   "sources": [
+    "https://arxiv.org/pdf/1707.04255",
+    "https://www.ohio.edu/cas/edwards-accelerator-laboratory"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "ifin-hh",
+   "name": "IFIN-HH Tandem Accelerators",
+   "institute": "Horia Hulubei National Institute for Physics and Nuclear Engineering (IFIN-HH)",
+   "city": "Bucharest-Măgurele",
+   "country": "Romania",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "9 MV FN tandem",
+     "type": "FN Pelletron tandem",
+     "beams": "",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "9 MV terminal",
+     "currentNote": ""
+    },
+    {
+     "name": "3 MV Tandetron",
+     "type": "tandem; IBA, implantation and reaction measurements",
+     "beams": "",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "3 MV terminal",
+     "currentNote": ""
+    },
+    {
+     "name": "1 MV Tandetron",
+     "type": "AMS",
+     "beams": "",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "1 MV terminal",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "4He"
+   ],
+   "instruments": [
+    "ROSPHERE gamma array",
+    "scattering chamber",
+    "target preparation laboratory",
+    "ELIGANT-TN neutron counter (tested at 3 MV)"
+   ],
+   "background": "",
+   "strengths": "Gamma spectroscopy with ROSPHERE; (alpha,n) measurements",
+   "access": "Proposals to the international PAC for the 9/3/1 MV accelerators (2026 call)",
+   "url": "https://tandem.nipne.ro/",
+   "sources": [
+    "https://tandem.nipne.ro/",
+    "https://arxiv.org/pdf/2510.00042"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "eli-np",
+   "name": "ELI-NP Gamma Beam System",
+   "institute": "Extreme Light Infrastructure - Nuclear Physics, IFIN-HH",
+   "city": "Bucharest-Măgurele",
+   "country": "Romania",
+   "kind": "photon",
+   "machines": [
+    {
+     "name": "Gamma Beam System",
+     "type": "laser Compton backscattering",
+     "beams": "gamma",
+     "energyMinKeV": null,
+     "energyMaxKeV": 19500,
+     "energyNote": "keV; design maximum 19.5 MeV, bandwidth below 0.5%",
+     "currentNote": "not yet delivering beam"
+    }
+   ],
+   "projectiles": [
+    "gamma"
+   ],
+   "instruments": [
+    "ELIGANT-GN neutron/gamma array",
+    "ELIGANT-TN neutron counter"
+   ],
+   "background": "",
+   "strengths": "STATUS: under implementation; first experiments foreseen in 2027",
+   "access": "",
+   "url": "https://indico.triumf.ca/event/861/contributions/7450/attachments/5349/7980/CA%20Ur%20ELI-NP%20IUPAP%202026%20rev2.pdf",
+   "sources": [
+    "https://indico.triumf.ca/event/861/contributions/7450/attachments/5349/7980/CA%20Ur%20ELI-NP%20IUPAP%202026%20rev2.pdf",
+    "https://arxiv.org/pdf/2510.00042"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "ptb-piaf",
+   "name": "PIAF (PTB Ion Accelerator Facility)",
+   "institute": "Physikalisch-Technische Bundesanstalt",
+   "city": "Braunschweig",
+   "country": "Germany",
+   "kind": "neutron",
+   "machines": [
+    {
+     "name": "2 MV tandem (p, d)",
+     "type": "tandem",
+     "beams": "p, d",
+     "energyMinKeV": 200,
+     "energyMaxKeV": 4000,
+     "energyNote": "keV",
+     "currentNote": "single ions to 50 puA (facility-wide)"
+    },
+    {
+     "name": "2 MV tandem (alpha)",
+     "type": "tandem",
+     "beams": "4He",
+     "energyMinKeV": 400,
+     "energyMaxKeV": 6000,
+     "energyNote": "keV",
+     "currentNote": ""
+    },
+    {
+     "name": "CV28 cyclotron (p)",
+     "type": "cyclotron",
+     "beams": "p",
+     "energyMinKeV": 3500,
+     "energyMaxKeV": 19000,
+     "energyNote": "keV",
+     "currentNote": ""
+    },
+    {
+     "name": "CV28 cyclotron (d)",
+     "type": "cyclotron",
+     "beams": "d",
+     "energyMinKeV": 4000,
+     "energyMaxKeV": 13500,
+     "energyNote": "keV",
+     "currentNote": ""
+    },
+    {
+     "name": "CV28 cyclotron (alpha)",
+     "type": "cyclotron",
+     "beams": "4He",
+     "energyMinKeV": 8000,
+     "energyMaxKeV": 26000,
+     "energyNote": "keV",
+     "currentNote": ""
+    },
+    {
+     "name": "Neutron reference fields",
+     "type": "7Li(p,n), 3H(p,n), 2H(d,n), 3H(d,n)",
+     "beams": "neutrons",
+     "energyMinKeV": 10,
+     "energyMaxKeV": 20000,
+     "energyNote": "keV neutron energy (facility listing 10 keV-20 MeV; a 2024 paper treats 30 keV-19 MeV)",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "4He",
+    "n"
+   ],
+   "instruments": [
+    "monoenergetic neutron reference fields",
+    "time-of-flight",
+    "micro and focused ion beams"
+   ],
+   "background": "",
+   "strengths": "Metrology-grade neutron fields for detector calibration",
+   "access": "",
+   "url": "https://www.liverpool.ac.uk/oma-project/partner-facilities/piaf/",
+   "sources": [
+    "https://www.liverpool.ac.uk/oma-project/partner-facilities/piaf/",
+    "https://arxiv.org/pdf/2310.18694"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "gelina",
+   "name": "GELINA",
+   "institute": "European Commission Joint Research Centre",
+   "city": "Geel",
+   "country": "Belgium",
+   "kind": "neutron",
+   "machines": [
+    {
+     "name": "GELINA",
+     "type": "pulsed electron linac on uranium target, flight paths 10-400 m",
+     "beams": "neutrons",
+     "energyMinKeV": null,
+     "energyMaxKeV": 20000,
+     "energyNote": "keV; sub-thermal to about 20 MeV",
+     "currentNote": "electron beam 100 uA average, about 1 ns pulses"
+    }
+   ],
+   "projectiles": [
+    "n"
+   ],
+   "instruments": [
+    "flight stations at 10, 30, 50, 60, 100, 200, 300, 400 m"
+   ],
+   "background": "",
+   "strengths": "Best time resolution among white pulsed neutron sources (JRC); high-resolution capture and transmission",
+   "access": "Open-access calls (EUFRAT) with proposal to the JRC",
+   "url": "https://joint-research-centre.ec.europa.eu/what-we-do/laboratories/jrc-neutron-time-flight-facility_en",
+   "sources": [
+    "https://joint-research-centre.ec.europa.eu/what-we-do/laboratories/jrc-neutron-time-flight-facility_en",
+    "https://joint-research-centre.ec.europa.eu/calls-proposals/gelina-jrc-neutron-time-flight-facility-eufrat-2025-1-rd-eufrat-gelina_en"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "franz",
+   "name": "FRANZ",
+   "institute": "Frankfurt Neutron Source",
+   "city": "Frankfurt",
+   "country": "Germany",
+   "kind": "neutron",
+   "machines": [
+    {
+     "name": "RFQ + IH-DTL",
+     "type": "proton accelerator for 7Li(p,n)",
+     "beams": "p",
+     "energyMinKeV": 2000,
+     "energyMaxKeV": 2000,
+     "energyNote": "keV; first 2 MeV acceleration demonstrated (2026)",
+     "currentNote": "commissioning; 6 mA peak reported at about 1.9 MeV"
+    }
+   ],
+   "projectiles": [
+    "p"
+   ],
+   "instruments": [
+    "7Li(p,n) neutron target (planned)"
+   ],
+   "background": "",
+   "strengths": "STATUS: in commissioning, no routine neutron operation confirmed; designed for about 30 keV neutrons for s-process studies",
+   "access": "",
+   "url": "https://indico.jacow.org/event/95/contributions/13630/attachments/2447/8809/THP4112_edited_version.pdf",
+   "sources": [
+    "https://indico.jacow.org/event/95/contributions/13630/attachments/2447/8809/THP4112_edited_version.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "bochum-rubion",
+   "name": "RUBION (Dynamitron-Tandem)",
+   "institute": "Ruhr-Universität Bochum",
+   "city": "Bochum",
+   "country": "Germany",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "4 MV Dynamitron-Tandem",
+     "type": "tandem",
+     "beams": "almost all elements; He is the only noble gas",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 4 MV; ions from a few 100 keV to several MeV; (a,g) experiments run at 6-15 MeV alpha energy",
+     "currentNote": "a few nA to 50 uA, depending on the ion"
+    },
+    {
+     "name": "500 kV accelerator",
+     "type": "single-stage",
+     "beams": "p, noble gases, C, N, O ions",
+     "energyMinKeV": 40,
+     "energyMaxKeV": 500,
+     "energyNote": "keV; about 40-500 keV total ion energy",
+     "currentNote": "some 100 uA"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "4He"
+   ],
+   "instruments": [
+    "4pi NaI(Tl) summing detector",
+    "silicon detectors at backward angles (130-170 deg)"
+   ],
+   "background": "",
+   "strengths": "(alpha,g) excitation functions for the p-process with 4pi gamma summing; low-energy proton scattering on light isotopes",
+   "access": "",
+   "url": "https://www.rubion.rub.de/methods/218/",
+   "sources": [
+    "https://www.rubion.rub.de/methods/218/",
+    "https://www.rubion.rub.de/projects/",
+    "https://mrd.rub.de/current-activities/news/mrd-news/mrd-news-detail/?detail=561"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "dalton-cumbria",
+   "name": "Dalton Cumbrian Facility",
+   "institute": "University of Manchester",
+   "city": "Cumbria",
+   "country": "UK",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "5 MV tandem (p)",
+     "type": "NEC Pelletron tandem, TORVIS source",
+     "beams": "p",
+     "energyMinKeV": null,
+     "energyMaxKeV": 10000,
+     "energyNote": "keV; up to 10 MeV, lower limit not given",
+     "currentNote": "up to 100 uA"
+    },
+    {
+     "name": "5 MV tandem (alpha)",
+     "type": "NEC Pelletron tandem, TORVIS source",
+     "beams": "4He",
+     "energyMinKeV": null,
+     "energyMaxKeV": 15000,
+     "energyNote": "keV total; up to 15 MeV, lower limit not given",
+     "currentNote": "up to 15 uA"
+    },
+    {
+     "name": "5 MV tandem, heavy ions",
+     "type": "NEC Pelletron tandem, SNICS source",
+     "beams": "heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 5 MV; partially stripped heavy ions",
+     "currentNote": "low current"
+    },
+    {
+     "name": "2.5 MV Pelletron",
+     "type": "NEC 7.5SH, single-ended, RF source",
+     "beams": "p, 4He, heavier gas ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": 2500,
+     "energyNote": "keV; up to 2.5 MeV, lower limit not given",
+     "currentNote": "up to 100 uA H+, 50 uA He+"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He"
+   ],
+   "instruments": [
+    "six tandem beam lines",
+    "two dual-beam irradiation stations"
+   ],
+   "background": "",
+   "strengths": "High-current proton and alpha beams; used mainly for radiation damage and radiation chemistry",
+   "access": "Enquiry form of the Henry Royce Institute",
+   "url": "https://www.royce.ac.uk/equipment-and-facilities/pelletron-ion-accelerators/",
+   "sources": [
+    "https://www.royce.ac.uk/equipment-and-facilities/pelletron-ion-accelerators/",
+    "https://www.dalton.manchester.ac.uk/facilities/dalton-cumbrian-facility/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "frena",
+   "name": "FRENA",
+   "institute": "Saha Institute of Nuclear Physics",
+   "city": "Kolkata",
+   "country": "India",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "3 MV Tandetron",
+     "type": "high-current tandem, DC or pulsed",
+     "beams": "p, 4He, C and other heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 0.2-3 MV; energy = injection energy + (1+q) x terminal voltage",
+     "currentNote": "typical 300 euA p, 70 euA alpha, 20-50 euA C; 1-2 ns pulses for p and alpha"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He",
+    "12C"
+   ],
+   "instruments": [
+    "CeBr3 and BF3 detectors",
+    "pulsed beam line"
+   ],
+   "background": "",
+   "strengths": "STATUS: early operation; one beam line ready of five planned in a 2022 review, calibration runs reported in 2025. Dedicated to nuclear astrophysics; high-current DC and pulsed light ions",
+   "access": "",
+   "url": "https://arxiv.org/pdf/2402.03344",
+   "sources": [
+    "https://arxiv.org/pdf/2402.03344",
+    "https://indico.niser.ac.in/event/3/contributions/177/attachments/84/131/AkashrupBanerjee.pdf",
+    "https://www.icts.res.in/sites/default/files/seminar%20doc%20files/Vaishali%20Naik_Vision%20-%20RIB_Horizon-2022%20TIFR%20Bangalore-Final.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "iuac",
+   "name": "IUAC Pelletron and linac",
+   "institute": "Inter-University Accelerator Centre",
+   "city": "New Delhi",
+   "country": "India",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "15UD Pelletron",
+     "type": "vertical tandem",
+     "beams": "p, Li, Be, B, C, N, O, F, Si, S, Ti, Ni and other heavy ions to Au",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "beams delivered up to 13.39 MV terminal voltage in 2023-24; energy = injection energy + (1+q) x terminal voltage",
+     "currentNote": "1-5 pnA (2022 review)"
+    },
+    {
+     "name": "Superconducting linac",
+     "type": "booster after the Pelletron, three quarter-wave-resonator modules",
+     "beams": "12C, 28Si, 30Si, 32S, 48Ti and other heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "maximum gain 11.4 MeV per charge (48Ti, 2023-24); 48Ti up to 305 MeV and 30Si up to 218 MeV available",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "7Li",
+    "11B",
+    "12C",
+    "16O",
+    "19F",
+    "28Si",
+    "32S",
+    "48Ti"
+   ],
+   "instruments": [
+    "HIRA recoil mass spectrometer",
+    "HYRA hybrid recoil separator",
+    "INGA gamma array",
+    "NAND neutron array",
+    "general purpose scattering chamber"
+   ],
+   "background": "",
+   "strengths": "Heavy-ion reactions with recoil separators, gamma and neutron arrays; 546 shifts for 46 users in 2023-24",
+   "access": "",
+   "url": "https://iuac.res.in/sites/default/files/annual_report_files/AnnRep_2023_24_Chapter1.pdf",
+   "sources": [
+    "https://iuac.res.in/sites/default/files/annual_report_files/AnnRep_2023_24_Chapter1.pdf",
+    "https://iuac.res.in/hi/node/264",
+    "https://www.icts.res.in/sites/default/files/seminar%20doc%20files/Vaishali%20Naik_Vision%20-%20RIB_Horizon-2022%20TIFR%20Bangalore-Final.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "barc-tifr",
+   "name": "BARC-TIFR Pelletron Linac Facility",
+   "institute": "BARC and Tata Institute of Fundamental Research",
+   "city": "Mumbai",
+   "country": "India",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "14 MV Pelletron (p)",
+     "type": "NEC 14UD tandem",
+     "beams": "p",
+     "energyMinKeV": 8000,
+     "energyMaxKeV": 28000,
+     "energyNote": "keV; 8-28 MeV range quoted in the accelerator specification; an irradiation port lists 2-26 MeV",
+     "currentNote": "3-5 uA (test value)"
+    },
+    {
+     "name": "14 MV Pelletron",
+     "type": "NEC 14UD tandem",
+     "beams": "4He, 6,7Li, 9Be, B, C, N, O, F and other heavy ions to I",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 4-14 MV; energy about (1+q) x terminal voltage",
+     "currentNote": "alpha 2 uA, heavy ions 100 pnA (test values); typically 1-5 pnA, Li and C up to 10-20 pnA"
+    },
+    {
+     "name": "Superconducting linac",
+     "type": "booster, seven quarter-wave-resonator modules",
+     "beams": "6,7Li, 10,11B, 12C to 35Cl heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "5-8 MeV/A up to Ni (2022 review)",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He",
+    "6Li",
+    "7Li",
+    "9Be",
+    "12C",
+    "16O",
+    "19F"
+   ],
+   "instruments": [
+    "INGA gamma array",
+    "neutron array",
+    "high-energy gamma detector",
+    "charged-particle scattering chambers"
+   ],
+   "background": "",
+   "strengths": "Heavy-ion reactions and spectroscopy, Li and B beams boosted by the linac, proton irradiation port; about 75% uptime reported in 2025",
+   "access": "",
+   "url": "https://www.barc.gov.in/barc_nl/2025/2025050604.pdf",
+   "sources": [
+    "https://www.barc.gov.in/barc_nl/2025/2025050604.pdf",
+    "https://www.barc.gov.in/barc_nl/2025/2025050603.pdf",
+    "https://www-pub.iaea.org/mtcd/publications/pdf/p1251-cd/presentations/A5_Bhagwat.pdf",
+    "https://www.icts.res.in/sites/default/files/seminar%20doc%20files/Vaishali%20Naik_Vision%20-%20RIB_Horizon-2022%20TIFR%20Bangalore-Final.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "vecc",
+   "name": "VECC cyclotrons",
+   "institute": "Variable Energy Cyclotron Centre",
+   "city": "Kolkata",
+   "country": "India",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "K130 cyclotron (p)",
+     "type": "room-temperature cyclotron",
+     "beams": "p",
+     "energyMinKeV": 7000,
+     "energyMaxKeV": 14000,
+     "energyNote": "keV; 7-14 MeV quoted in the present equipment listing, 7.5-18 MeV in an older paper",
+     "currentNote": "10 uA on target (older paper)"
+    },
+    {
+     "name": "K130 cyclotron (alpha)",
+     "type": "room-temperature cyclotron",
+     "beams": "4He",
+     "energyMinKeV": 28000,
+     "energyMaxKeV": 50000,
+     "energyNote": "keV total; 28-50 MeV quoted in the present equipment listing, 30-60 MeV in an older paper",
+     "currentNote": "3 uA on target (older paper)"
+    },
+    {
+     "name": "K130 cyclotron (14N)",
+     "type": "room-temperature cyclotron",
+     "beams": "14N",
+     "energyMinKeV": 98000,
+     "energyMaxKeV": 140000,
+     "energyNote": "keV total",
+     "currentNote": ""
+    },
+    {
+     "name": "K130 cyclotron (16O)",
+     "type": "room-temperature cyclotron",
+     "beams": "16O",
+     "energyMinKeV": 110000,
+     "energyMaxKeV": 160000,
+     "energyNote": "keV total",
+     "currentNote": ""
+    },
+    {
+     "name": "K130 cyclotron (20Ne)",
+     "type": "room-temperature cyclotron",
+     "beams": "20Ne",
+     "energyMinKeV": 135000,
+     "energyMaxKeV": 170000,
+     "energyNote": "keV total",
+     "currentNote": ""
+    },
+    {
+     "name": "K500 cyclotron",
+     "type": "superconducting cyclotron, first beam runs",
+     "beams": "14N, 16O, 20Ne heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "extracted so far (2022): 252 MeV N, 309 MeV O, 360-397 MeV Ne",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He",
+    "14N",
+    "16O",
+    "20Ne"
+   ],
+   "instruments": [
+    "INGA gamma array",
+    "VENUS and VENTURE arrays",
+    "LAMBDA BaF2 array",
+    "neutron detector array",
+    "scattering chamber"
+   ],
+   "background": "",
+   "strengths": "Nuclear physics and radiation damage with alpha beams at 28-50 MeV; driver of the low-energy radioactive beam facility",
+   "access": "",
+   "url": "https://www.istem.gov.in/equipment-info/45923/K-130-Room-Temperature-Cyclotron",
+   "sources": [
+    "https://www.istem.gov.in/equipment-info/45923/K-130-Room-Temperature-Cyclotron",
+    "https://www.icts.res.in/sites/default/files/seminar%20doc%20files/Vaishali%20Naik_Vision%20-%20RIB_Horizon-2022%20TIFR%20Bangalore-Final.pdf",
+    "https://s3.cern.ch/inspire-prod-files-5/58e8feb20f5bfb75ec8e17b9e22dcd55"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "birmingham-mc40",
+   "name": "MC40 Cyclotron Facility",
+   "institute": "University of Birmingham",
+   "city": "Birmingham",
+   "country": "UK",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "MC40 cyclotron (p)",
+     "type": "variable-energy cyclotron",
+     "beams": "p",
+     "energyMinKeV": 2700,
+     "energyMaxKeV": 38000,
+     "energyNote": "keV; nominal 2.7-10 and 10.8-40 MeV in two RF modes, about 38 MeV reached in practice",
+     "currentNote": "up to 2 uA on the irradiation line"
+    },
+    {
+     "name": "MC40 cyclotron (d)",
+     "type": "variable-energy cyclotron",
+     "beams": "d",
+     "energyMinKeV": 5400,
+     "energyMaxKeV": 20000,
+     "energyNote": "keV",
+     "currentNote": ""
+    },
+    {
+     "name": "MC40 cyclotron (3He)",
+     "type": "variable-energy cyclotron",
+     "beams": "3He",
+     "energyMinKeV": 8000,
+     "energyMaxKeV": 50000,
+     "energyNote": "keV total; 8-28 and 33-50 MeV in two RF modes, with a gap between them",
+     "currentNote": ""
+    },
+    {
+     "name": "MC40 cyclotron (alpha)",
+     "type": "variable-energy cyclotron",
+     "beams": "4He",
+     "energyMinKeV": 10800,
+     "energyMaxKeV": 40000,
+     "energyNote": "keV total",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "3He",
+    "4He"
+   ],
+   "instruments": [
+    "two scattering chambers with silicon strip detectors",
+    "LaBr3 detectors"
+   ],
+   "background": "",
+   "strengths": "Cluster structure and the Hoyle state with alpha and 3He beams; isotope production and proton irradiation",
+   "access": "Irradiation line open through the EURO-LABS transnational access",
+   "url": "https://www.birmingham.ac.uk/research/activity/nuclear/about-us/facilities/mc40-cyclotron-facility",
+   "sources": [
+    "https://www.birmingham.ac.uk/research/activity/nuclear/about-us/facilities/mc40-cyclotron-facility",
+    "https://pure-oai.bham.ac.uk/ws/files/57252390/Parker_Wheldon_The_Birmingham_MC40_Nuclear_Physics_News_2018.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "cmam",
+   "name": "CMAM",
+   "institute": "Universidad Autónoma de Madrid",
+   "city": "Madrid",
+   "country": "Spain",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "5 MV Tandetron",
+     "type": "HVEE coaxial high-current tandem",
+     "beams": "H to U ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage up to 5 MV",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He"
+   ],
+   "instruments": [
+    "nuclear physics beam line",
+    "microbeam lines",
+    "ERDA-TOF line",
+    "pulsed injector for H and He (since 2024)"
+   ],
+   "background": "",
+   "strengths": "Stable 5 MV tandem with a nuclear physics line and pulsed light ions; ion beam analysis",
+   "access": "Open competitive access; beam time requested on the CMAM web site",
+   "url": "https://www.cmam.uam.es/facilities/accelerator/",
+   "sources": [
+    "https://www.cmam.uam.es/facilities/accelerator/",
+    "https://www.cmam.uam.es/facilities/beamlines/",
+    "https://www.cmam.uam.es/users/access-to-cmam/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "cna-seville",
+   "name": "Centro Nacional de Aceleradores (CNA)",
+   "institute": "Centro Nacional de Aceleradores",
+   "city": "Seville",
+   "country": "Spain",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "3 MV tandem (p)",
+     "type": "NEC 9SDH-2 Pelletron",
+     "beams": "p",
+     "energyMinKeV": 500,
+     "energyMaxKeV": 6000,
+     "energyNote": "keV",
+     "currentNote": "30 uA DC measured on the neutron line; 60 nA pulsed at 62.5 kHz"
+    },
+    {
+     "name": "3 MV tandem (alpha)",
+     "type": "NEC 9SDH-2 Pelletron",
+     "beams": "4He",
+     "energyMinKeV": 1000,
+     "energyMaxKeV": 9000,
+     "energyNote": "keV total",
+     "currentNote": ""
+    },
+    {
+     "name": "3 MV tandem, heavier ions",
+     "type": "NEC 9SDH-2 Pelletron",
+     "beams": "Li, C and heavier ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": 1500,
+     "energyNote": "keV per nucleon; up to 1.5 MeV per nucleon, lower limit not given",
+     "currentNote": ""
+    },
+    {
+     "name": "Cyclone 18/9 (p)",
+     "type": "IBA cyclotron with external beam line",
+     "beams": "p",
+     "energyMinKeV": 18000,
+     "energyMaxKeV": 18000,
+     "energyNote": "keV; fixed energy; beam extracted to air",
+     "currentNote": "80 uA on internal targets"
+    },
+    {
+     "name": "Cyclone 18/9 (d)",
+     "type": "IBA cyclotron with external beam line",
+     "beams": "d",
+     "energyMinKeV": 9000,
+     "energyMaxKeV": 9000,
+     "energyNote": "keV; fixed energy",
+     "currentNote": "35 uA on internal targets"
+    },
+    {
+     "name": "HiSPANoS",
+     "type": "neutron source on the 3 MV tandem, Li, Be and D targets, time of flight",
+     "beams": "neutrons",
+     "energyMinKeV": null,
+     "energyMaxKeV": 9000,
+     "energyNote": "keV neutron energy; thermal to 9 MeV",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "4He",
+    "7Li",
+    "12C",
+    "n"
+   ],
+   "instruments": [
+    "nuclear physics chamber",
+    "neutron time-of-flight line",
+    "microbeam",
+    "external beam"
+   ],
+   "background": "",
+   "strengths": "Epithermal and fast neutrons from 7Li(p,n) with time of flight for s-process studies",
+   "access": "Competitive open access; applications reviewed by a scientific committee",
+   "url": "https://link.springer.com/article/10.1140/epjp/s13360-021-01253-x",
+   "sources": [
+    "https://link.springer.com/article/10.1140/epjp/s13360-021-01253-x",
+    "https://liverpool.ac.uk/oma-project/partner-facilities/cna-tandem",
+    "https://arxiv.org/pdf/1906.05716"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "rbi-zagreb",
+   "name": "RBI Accelerator Facility",
+   "institute": "Ruđer Bošković Institute",
+   "city": "Zagreb",
+   "country": "Croatia",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "6 MV EN tandem",
+     "type": "HVEC Van de Graaff tandem",
+     "beams": "H, He, Li, B, C, O, Si, Cl and other heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 6 MV",
+     "currentNote": ""
+    },
+    {
+     "name": "1 MV Tandetron",
+     "type": "HVEE tandem",
+     "beams": "H, Li, C, O, Si and heavier ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 1 MV",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He",
+    "7Li",
+    "11B",
+    "12C",
+    "16O"
+   ],
+   "instruments": [
+    "nuclear reactions scattering chamber",
+    "nuclear microprobe",
+    "TOF-ERDA",
+    "dual-beam irradiation chamber"
+   ],
+   "background": "",
+   "strengths": "Light heavy-ion beams (Li, B, C, O) with a dedicated nuclear reactions chamber; both beams can meet on one target",
+   "access": "",
+   "url": "https://www.irb.hr/eng/Research/Capital-equipment/1.0-and-6.0-MV-electrostatic-tandem-accelerators",
+   "sources": [
+    "https://www.irb.hr/eng/Research/Capital-equipment/1.0-and-6.0-MV-electrostatic-tandem-accelerators",
+    "https://cordis.europa.eu/project/id/43630/reporting"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "demokritos",
+   "name": "Tandem Accelerator Laboratory",
+   "institute": "NCSR Demokritos",
+   "city": "Athens",
+   "country": "Greece",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "5.5 MV tandem (p)",
+     "type": "T11/25 Van de Graaff tandem, Pelletron charging since 2022",
+     "beams": "p",
+     "energyMinKeV": 1900,
+     "energyMaxKeV": 6500,
+     "energyNote": "keV; proton range quoted for neutron production, terminal voltage 5.5 MV",
+     "currentNote": ""
+    },
+    {
+     "name": "5.5 MV tandem (d)",
+     "type": "T11/25 Van de Graaff tandem, Pelletron charging since 2022",
+     "beams": "d",
+     "energyMinKeV": 800,
+     "energyMaxKeV": 8200,
+     "energyNote": "keV; deuteron range quoted for neutron production, terminal voltage 5.5 MV",
+     "currentNote": ""
+    },
+    {
+     "name": "Neutron beams",
+     "type": "7Li(p,n), 3H(p,n), 2H(d,n), 3H(d,n)",
+     "beams": "neutrons",
+     "energyMinKeV": 120,
+     "energyMaxKeV": 20900,
+     "energyNote": "keV neutron energy; about 0.12-0.65, 2-5.3, 4-11.2 and 15.3-20.9 MeV, not continuous",
+     "currentNote": "flux up to 1e5-1e6 n/cm2/s"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "n"
+   ],
+   "instruments": [
+    "neutron activation station",
+    "HPGe detectors"
+   ],
+   "background": "",
+   "strengths": "Neutron activation cross sections with quasi-monoenergetic neutrons; accelerator renewed in 2022",
+   "access": "",
+   "url": "https://link.springer.com/article/10.1140/epjti/s40485-023-00091-8",
+   "sources": [
+    "https://link.springer.com/article/10.1140/epjti/s40485-023-00091-8",
+    "https://inspirehep.net/files/f048a4c86c2bde7dd8faeed8670ffb62",
+    "https://inspirehep.net/files/676f429be5f550c367ec18726ca9c887"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "hil-warsaw",
+   "name": "Heavy Ion Laboratory (HIL)",
+   "institute": "University of Warsaw",
+   "city": "Warsaw",
+   "country": "Poland",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "U-200P cyclotron",
+     "type": "isochronous heavy-ion cyclotron, K=120-160, two ECR sources",
+     "beams": "He to Xe ions",
+     "energyMinKeV": 2000,
+     "energyMaxKeV": 10000,
+     "energyNote": "keV per nucleon; 2-10 MeV/A extracted",
+     "currentNote": ""
+    },
+    {
+     "name": "PETtrace cyclotron (p)",
+     "type": "GE cyclotron with external target station",
+     "beams": "p",
+     "energyMinKeV": 16500,
+     "energyMaxKeV": 16500,
+     "energyNote": "keV; fixed energy",
+     "currentNote": ""
+    },
+    {
+     "name": "PETtrace cyclotron (d)",
+     "type": "GE cyclotron with external target station",
+     "beams": "d",
+     "energyMinKeV": 8400,
+     "energyMaxKeV": 8400,
+     "energyNote": "keV; fixed energy",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "4He",
+    "10B",
+    "11B",
+    "14N",
+    "15N",
+    "16O",
+    "18O",
+    "20Ne",
+    "40Ar"
+   ],
+   "instruments": [
+    "EAGLE HPGe array",
+    "ICARE charged-particle chamber"
+   ],
+   "background": "",
+   "strengths": "Elastic scattering and transfer with light heavy ions; indirect study of 16O+16O with the Trojan Horse method",
+   "access": "Proposals reviewed by the HIL experiments committee (PAC)",
+   "url": "https://accelconf.web.cern.ch/HIAT2015/papers/frm2c01.pdf",
+   "sources": [
+    "https://accelconf.web.cern.ch/HIAT2015/papers/frm2c01.pdf",
+    "https://www.slcj.uw.edu.pl/wp-content/uploads/2018/06/HIL_eng.pdf",
+    "https://www.slcj.uw.edu.pl/en/pac/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "npi-rez",
+   "name": "CANAM accelerators",
+   "institute": "Nuclear Physics Institute of the Czech Academy of Sciences",
+   "city": "Řež",
+   "country": "Czech Republic",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "U-120M cyclotron (p)",
+     "type": "isochronous cyclotron, H+ and H- modes",
+     "beams": "p",
+     "energyMinKeV": 6000,
+     "energyMaxKeV": 37000,
+     "energyNote": "keV; external beam",
+     "currentNote": "30-50 uA from H-, 5 uA from H+"
+    },
+    {
+     "name": "U-120M cyclotron (d)",
+     "type": "isochronous cyclotron, D+ and D- modes",
+     "beams": "d",
+     "energyMinKeV": 11000,
+     "energyMaxKeV": 20000,
+     "energyNote": "keV; external beam",
+     "currentNote": "20-35 uA from D-, 5 uA from D+"
+    },
+    {
+     "name": "U-120M cyclotron (3He)",
+     "type": "isochronous cyclotron",
+     "beams": "3He",
+     "energyMinKeV": 18000,
+     "energyMaxKeV": 52000,
+     "energyNote": "keV total; external beam",
+     "currentNote": "2 uA"
+    },
+    {
+     "name": "U-120M cyclotron (alpha)",
+     "type": "isochronous cyclotron",
+     "beams": "4He",
+     "energyMinKeV": 24000,
+     "energyMaxKeV": 38000,
+     "energyNote": "keV total; external beam",
+     "currentNote": "5 uA"
+    },
+    {
+     "name": "TR-24 cyclotron (p)",
+     "type": "ACSI cyclotron",
+     "beams": "p",
+     "energyMinKeV": 18000,
+     "energyMaxKeV": 24000,
+     "energyNote": "keV",
+     "currentNote": "up to 300 uA"
+    },
+    {
+     "name": "Tandetron",
+     "type": "HVEE 4130 MC tandem",
+     "beams": "H to Au ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "0.4-20 MeV ion energy over all ions; range for each ion not given",
+     "currentNote": ""
+    },
+    {
+     "name": "Fast neutron generator",
+     "type": "p+D2O source on the U-120M",
+     "beams": "neutrons",
+     "energyMinKeV": 2000,
+     "energyMaxKeV": 35000,
+     "energyNote": "keV neutron energy; white spectrum 2-35 MeV",
+     "currentNote": "flux up to 1e11 n/cm2/s"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "3He",
+    "4He",
+    "n"
+   ],
+   "instruments": [
+    "activation and irradiation stations",
+    "fast neutron targets",
+    "ion beam analysis lines"
+   ],
+   "background": "",
+   "strengths": "3He beam up to 52 MeV; nuclear astrophysics with indirect methods; activation and fast-neutron data",
+   "access": "",
+   "url": "https://www.ujf.cas.cz/en/departments/department-of-accelerators/cyclotron/",
+   "sources": [
+    "https://www.ujf.cas.cz/en/departments/department-of-accelerators/cyclotron/",
+    "https://ujf.cas.cz/en/research-development/experimental-facilities",
+    "https://www.ujf.cas.cz/en/departments/department-of-accelerators/TR-24/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "jsi-ljubljana",
+   "name": "Microanalytical Centre",
+   "institute": "Jožef Stefan Institute",
+   "city": "Ljubljana",
+   "country": "Slovenia",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "3 MV Tandetron",
+     "type": "HVEE tandem, installed early 2026",
+     "beams": "H and heavier ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 3 MV; ion energies up to 20.5 MeV, range for each ion not given",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p"
+   ],
+   "instruments": [
+    "nuclear reaction chamber",
+    "microbeam and nanobeam lines",
+    "hydrogen analysis chamber"
+   ],
+   "background": "",
+   "strengths": "STATUS: new 3 MV machine installed in early 2026 after 28 years with a 2 MV one; check beam availability. Electron screening in metals with 240-440 keV protons on the 2 MV machine",
+   "access": "",
+   "url": "https://ismvst32.uniri.hr/wp-content/uploads/2026/05/Mitja-Kelemen_abstract.pdf",
+   "sources": [
+    "https://ismvst32.uniri.hr/wp-content/uploads/2026/05/Mitja-Kelemen_abstract.pdf",
+    "https://events.hifis.net/event/533/contributions/4994/attachments/1075/1875/2023_03_14_04_MatejLipoglavsek.pdf",
+    "https://www.actaphys.uj.edu.pl/R/46/3/467/pdf",
+    "https://f2.ijs.si/en/news/2025120814012095/third-week-of-intensive-work-on-the-ion-accelerator-upgrade"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "oslo-ocl",
+   "name": "Oslo Cyclotron Laboratory",
+   "institute": "University of Oslo",
+   "city": "Oslo",
+   "country": "Norway",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "MC-35 cyclotron (p)",
+     "type": "Scanditronix cyclotron",
+     "beams": "p",
+     "energyMinKeV": 8000,
+     "energyMaxKeV": 35000,
+     "energyNote": "keV",
+     "currentNote": ""
+    },
+    {
+     "name": "MC-35 cyclotron (d)",
+     "type": "Scanditronix cyclotron",
+     "beams": "d",
+     "energyMinKeV": 4000,
+     "energyMaxKeV": 18000,
+     "energyNote": "keV",
+     "currentNote": ""
+    },
+    {
+     "name": "MC-35 cyclotron (3He)",
+     "type": "Scanditronix cyclotron",
+     "beams": "3He",
+     "energyMinKeV": 6000,
+     "energyMaxKeV": 47000,
+     "energyNote": "keV total",
+     "currentNote": ""
+    },
+    {
+     "name": "MC-35 cyclotron (alpha)",
+     "type": "Scanditronix cyclotron",
+     "beams": "4He",
+     "energyMinKeV": 8000,
+     "energyMaxKeV": 35000,
+     "energyNote": "keV total",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "3He",
+    "4He"
+   ],
+   "instruments": [
+    "OSCAR (30 LaBr3 detectors)",
+    "SiRi particle telescopes",
+    "NIFF fission detector"
+   ],
+   "background": "",
+   "strengths": "Level densities and gamma strength functions (Oslo method) of interest for stellar nucleosynthesis",
+   "access": "Proposals from external users reviewed by an internal committee; a local collaborator is needed",
+   "url": "https://link.springer.com/article/10.1140/epjp/s13360-021-01150-3",
+   "sources": [
+    "https://link.springer.com/article/10.1140/epjp/s13360-021-01150-3",
+    "https://www.mn.uio.no/fysikk/english/research/about/infrastructure/ocl/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "rcnp",
+   "name": "RCNP Cyclotron Facility",
+   "institute": "Research Center for Nuclear Physics, Osaka University",
+   "city": "Osaka",
+   "country": "Japan",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "Ring cyclotron (p)",
+     "type": "K400 ring cyclotron after the AVF",
+     "beams": "p",
+     "energyMinKeV": 392000,
+     "energyMaxKeV": 392000,
+     "energyNote": "keV; quoted beam 392 MeV, other energies not listed in the source",
+     "currentNote": "1.1 uA limit before the upgrade; goal above 10 uA"
+    },
+    {
+     "name": "AVF cyclotron (p)",
+     "type": "K140 AVF cyclotron, upgraded 2019-2022",
+     "beams": "p",
+     "energyMinKeV": 65000,
+     "energyMaxKeV": 65000,
+     "energyNote": "keV; quoted beam 65 MeV, other energies not listed in the source",
+     "currentNote": ""
+    },
+    {
+     "name": "AVF cyclotron (alpha)",
+     "type": "K140 AVF cyclotron, upgraded 2019-2022",
+     "beams": "4He",
+     "energyMinKeV": 28500,
+     "energyMaxKeV": 28500,
+     "energyNote": "keV total; quoted beam 28.5 MeV, other energies not listed in the source",
+     "currentNote": "goal above 100 uA for light ions"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He"
+   ],
+   "instruments": [
+    "Grand Raiden high-resolution spectrometer",
+    "LAS spectrometer",
+    "white neutron beam",
+    "muon beam"
+   ],
+   "background": "",
+   "strengths": "Very high-resolution light-ion reactions at intermediate energy",
+   "access": "Calls for proposals reviewed by the B-PAC; about 10% of the beam time at the director's discretion",
+   "url": "https://accelconf.web.cern.ch/cyclotrons2022/papers/weai02.pdf",
+   "sources": [
+    "https://accelconf.web.cern.ch/cyclotrons2022/papers/weai02.pdf",
+    "https://www.rcnp.osaka-u.ac.jp/Divisions/plan/b-pac/proposal.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "jaea-tokai",
+   "name": "JAEA Tokai Tandem",
+   "institute": "Japan Atomic Energy Agency",
+   "city": "Tokai, Ibaraki",
+   "country": "Japan",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "Tandem",
+     "type": "electrostatic tandem, 18 MV",
+     "beams": "H to Bi ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 2.5-18 MV",
+     "currentNote": "examples: H 3 uA; C and F 0.5 puA; Ar and Xe 0.1 puA"
+    },
+    {
+     "name": "Superconducting booster",
+     "type": "linac with 40 quarter-wave resonators",
+     "beams": "heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "adds 0.6-0.8 MeV per charge and resonator",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "12C",
+    "19F",
+    "40Ar"
+   ],
+   "instruments": [
+    "10 tandem beam lines",
+    "3 booster beam lines"
+   ],
+   "background": "",
+   "strengths": "Highest-voltage electrostatic accelerator in Japan; with the booster, heavy-ion reactions on targets up to about A=200",
+   "access": "Proposals twice a year (May and November), reviewed by a Program Advisory Committee; open to users outside Japan",
+   "url": "https://www.jaea.go.jp/english/04/ntokai/kasokuki/kasokuki_04.html",
+   "sources": [
+    "https://www.jaea.go.jp/english/04/ntokai/kasokuki/kasokuki_04.html",
+    "https://ttandem.jaea.go.jp/english/koumoku-03/booster.html",
+    "https://ttandem.jaea.go.jp/english/koumoku-07/riyou.html"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "newsubaru",
+   "name": "NewSUBARU BL01",
+   "institute": "LASTI, University of Hyogo",
+   "city": "Kamigori, Hyogo",
+   "country": "Japan",
+   "kind": "photon",
+   "machines": [
+    {
+     "name": "BL01",
+     "type": "laser Compton scattering on the storage-ring electron beam",
+     "beams": "gamma",
+     "energyMinKeV": 8000,
+     "energyMaxKeV": 43000,
+     "energyNote": "keV; maximum photon energy tuned between 8 and 43 MeV in a photoneutron campaign",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "gamma"
+   ],
+   "instruments": [
+    "GACKO experimental hutch",
+    "flat-efficiency neutron detector"
+   ],
+   "background": "",
+   "strengths": "Photoneutron cross sections across the giant dipole resonance; beam energy spread 1.3-3.3% FWHM",
+   "access": "",
+   "url": "https://arxiv.org/pdf/2609.25984",
+   "sources": [
+    "https://arxiv.org/pdf/2609.25984",
+    "https://arxiv.org/pdf/2211.14650"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "tsukuba",
+   "name": "UTTAC",
+   "institute": "University of Tsukuba Tandem Accelerator Complex",
+   "city": "Tsukuba",
+   "country": "Japan",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "6 MV Pelletron tandem",
+     "type": "NEC tandem with a Lamb-shift polarized source",
+     "beams": "p, d, He, Be, C, O, Al, Si and other heavy ions to Au",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 0.5-6 MV",
+     "currentNote": "design maximum 3 uA H, about 50 uA heavy ions"
+    },
+    {
+     "name": "1 MV Tandetron",
+     "type": "tandem",
+     "beams": "H, He, Li, C, O, Ni ions and molecular beams",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 1 MV",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "4He",
+    "12C",
+    "16O"
+   ],
+   "instruments": [
+    "12 beam lines on the 6 MV tandem",
+    "AMS system"
+   ],
+   "background": "",
+   "strengths": "Polarized protons and deuterons; 1265 h of beam time on the 6 MV tandem in FY2024, mostly AMS and about 10% nuclear physics",
+   "access": "Research programs from on and off campus are approved each year",
+   "url": "https://www.tac.tsukuba.ac.jp/tac/wp-content/uploads/annual/UTTAC-AnnualReport2024.pdf",
+   "sources": [
+    "https://www.tac.tsukuba.ac.jp/tac/wp-content/uploads/annual/UTTAC-AnnualReport2024.pdf",
+    "https://jacow.org/HIAT2015/papers/THM2C02.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "raon",
+   "name": "RAON (KoBRA)",
+   "institute": "Institute for Basic Science",
+   "city": "Daejeon",
+   "country": "South Korea",
+   "kind": "radioactive",
+   "machines": [
+    {
+     "name": "SCL3 linac",
+     "type": "superconducting linac",
+     "beams": "40Ar and other stable heavy ions, ISOL beams such as 25Na",
+     "energyMinKeV": null,
+     "energyMaxKeV": 16400,
+     "energyNote": "keV per nucleon; 16.4 MeV/u reached with 40Ar in 2024, lower limit not given",
+     "currentNote": ""
+    },
+    {
+     "name": "ISOL driver cyclotron (p)",
+     "type": "proton cyclotron on ISOL targets",
+     "beams": "p",
+     "energyMinKeV": 70000,
+     "energyMaxKeV": 70000,
+     "energyNote": "keV; quoted beam 70 MeV",
+     "currentNote": "up to 14 uA"
+    }
+   ],
+   "projectiles": [
+    "40Ar"
+   ],
+   "instruments": [
+    "KoBRA recoil spectrometer",
+    "NDPS neutron facility",
+    "collinear laser spectroscopy",
+    "MR-TOF mass spectrometer"
+   ],
+   "background": "",
+   "strengths": "STATUS: starting up; beam commissioning and five user experiments in 2024. Rare isotopes up to Z=17 by fragmentation at KoBRA; ISOL beams reaccelerated in SCL3",
+   "access": "First call for proposals (December 2023) was for domestic users",
+   "url": "https://indico.in2p3.fr/event/31700/contributions/143133/attachments/86727/130622/TaeksuShin-RAON-NUSYM24.pdf",
+   "sources": [
+    "https://indico.in2p3.fr/event/31700/contributions/143133/attachments/86727/130622/TaeksuShin-RAON-NUSYM24.pdf",
+    "https://indico.triumf.ca/event/523/contributions/7116/"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "ciae-hi13",
+   "name": "HI-13 Tandem and BRIF",
+   "institute": "China Institute of Atomic Energy",
+   "city": "Beijing",
+   "country": "China",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "HI-13 tandem",
+     "type": "HVEC tandem",
+     "beams": "7Li, 11B, 23Na and other heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 4.26-14.21 MV used in operation after the tube upgrade; 15.07 MV reached",
+     "currentNote": ""
+    },
+    {
+     "name": "BRIF",
+     "type": "100 MeV proton cyclotron, two-stage ISOL system, HI-13 as post-accelerator",
+     "beams": "radioactive ions",
+     "energyMinKeV": 3000,
+     "energyMaxKeV": 10000,
+     "energyNote": "keV per nucleon; post-accelerated, 3-10 MeV/u for mass below 80; ISOL beams also at 60-300 keV",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "7Li",
+    "11B",
+    "23Na"
+   ],
+   "instruments": [
+    "Q3D magnetic spectrometer"
+   ],
+   "background": "",
+   "strengths": "Transfer reactions for astrophysical ANCs with the Q3D, e.g. 12C(11B,7Li)16O for 12C(a,g)16O",
+   "access": "",
+   "url": "https://link.springer.com/article/10.1007/s41365-024-01590-3",
+   "sources": [
+    "https://link.springer.com/article/10.1007/s41365-024-01590-3",
+    "https://www.researching.cn/ArticlePdf/m00117/2023/46/8/080005.pdf",
+    "https://arxiv.org/pdf/2503.17384"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "imp-lanzhou",
+   "name": "HIRFL and LEAF",
+   "institute": "Institute of Modern Physics, Chinese Academy of Sciences",
+   "city": "Lanzhou",
+   "country": "China",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "LEAF",
+     "type": "45 GHz and 14.5 GHz ECR sources, RFQ and DTL",
+     "beams": "12C and other heavy ions",
+     "energyMinKeV": 300,
+     "energyMaxKeV": 700,
+     "energyNote": "keV per nucleon; 0.3-0.7 MeV/u after the DTL, energy spread below 0.2%",
+     "currentNote": "up to about 200 puA carbon on target"
+    },
+    {
+     "name": "SFC cyclotron",
+     "type": "K=69 sector-focusing cyclotron",
+     "beams": "12C; other heavy ions up to U",
+     "energyMinKeV": 1000,
+     "energyMaxKeV": 10000,
+     "energyNote": "keV per nucleon; from 1 MeV/u (U) to 10 MeV/u (C)",
+     "currentNote": ""
+    },
+    {
+     "name": "SFC + SSC",
+     "type": "K=450 separated-sector cyclotron",
+     "beams": "12C; other heavy ions up to U",
+     "energyMinKeV": 10000,
+     "energyMaxKeV": 100000,
+     "energyNote": "keV per nucleon; from 10 MeV/u (U) to 100 MeV/u (C)",
+     "currentNote": ""
+    },
+    {
+     "name": "CSR",
+     "type": "cooler storage rings CSRm and CSRe",
+     "beams": "12C; other heavy ions up to U",
+     "energyMinKeV": 7000,
+     "energyMaxKeV": 1000000,
+     "energyNote": "keV per nucleon; injection from 7 MeV/u, up to 1000 MeV/u (C), lower for heavier ions",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "12C",
+    "22Ne",
+    "36Ar"
+   ],
+   "instruments": [
+    "CARFUSE time projection chamber at LEAF",
+    "RIBLL1 and RIBLL2 separators",
+    "CSRe storage ring for mass measurements"
+   ],
+   "background": "",
+   "strengths": "Direct 12C+12C fusion at stellar energies with very intense carbon beams at LEAF; ring mass measurements",
+   "access": "",
+   "url": "https://indico.dfa.unipd.it/event/1643/contributions/2916/attachments/2636/5673/Talk_Xiaodong.pdf",
+   "sources": [
+    "https://indico.dfa.unipd.it/event/1643/contributions/2916/attachments/2636/5673/Talk_Xiaodong.pdf",
+    "https://epaper.kek.jp/cyclotrons2019/papers/moa02.pdf",
+    "https://english.cas.cn/newsroom/news--archives/2024/research-news/202412/t20241216_1130506.shtml",
+    "https://arxiv.org/pdf/1906.05482",
+    "https://accelconf.web.cern.ch/PAC2009/papers/th1gri01.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "sichuan",
+   "name": "Sichuan University 3 MV Tandetron",
+   "institute": "Institute of Nuclear Science and Technology, Sichuan University",
+   "city": "Chengdu",
+   "country": "China",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "3 MV Tandetron",
+     "type": "HVEE tandem, first beam in 2016",
+     "beams": "p, 4He, 16O and other heavy ions to Au",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 3 MV; 16O used at 14.9 and 15.9 MeV",
+     "currentNote": "about 60 uA p at the accelerator exit"
+    }
+   ],
+   "projectiles": [
+    "p",
+    "4He",
+    "16O"
+   ],
+   "instruments": [
+    "nuclear physics end station",
+    "ion beam analysis station",
+    "HPGe detector"
+   ],
+   "background": "",
+   "strengths": "Surface counterpart of JUNA for 13C(a,n)16O; 74Ge(p,g)75As for the p-process; target tests for 16O+16O fusion",
+   "access": "",
+   "url": "https://epaper.kek.jp/ipac2018/papers/thpak097.pdf",
+   "sources": [
+    "https://epaper.kek.jp/ipac2018/papers/thpak097.pdf",
+    "https://arxiv.org/pdf/2609.06148",
+    "https://link.springer.com/article/10.1007/s41365-024-01590-3"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "sao-paulo",
+   "name": "LAFN Pelletron (RIBRAS)",
+   "institute": "Institute of Physics, University of São Paulo",
+   "city": "São Paulo",
+   "country": "Brazil",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "8UD Pelletron",
+     "type": "tandem",
+     "beams": "C, O, F, Si, Cl, Cu heavy ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "terminal voltage 8 MV",
+     "currentNote": ""
+    },
+    {
+     "name": "RIBRAS",
+     "type": "two superconducting solenoids, in-flight secondary beams",
+     "beams": "6He, 8Li, 7Be, 8B, 10Be, 17F ions",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "",
+     "currentNote": "typical 1e4-1e6 pps"
+    }
+   ],
+   "projectiles": [
+    "12C",
+    "16O",
+    "6He",
+    "8Li",
+    "7Be",
+    "8B"
+   ],
+   "instruments": [
+    "Enge split-pole spectrograph",
+    "HPGe array with particle detectors",
+    "general scattering chamber",
+    "RIBRAS solenoids"
+   ],
+   "background": "",
+   "strengths": "Light radioactive beams (6He to 17F) at the RIBRAS solenoids; operating in 2023, renovation being sought",
+   "access": "Open laboratory with a Project Advisory Committee",
+   "url": "https://portal.if.usp.br/fnc/en/node/1580",
+   "sources": [
+    "https://revistapesquisa.fapesp.br/en/pelletron-seeking-partnerships/",
+    "https://portal.if.usp.br/fnc/en/node/1580",
+    "https://indico.in2p3.fr/event/17616/contributions/63239/attachments/48688/61623/LIA-LAFN.pdf"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "lbnl-88inch",
+   "name": "88-Inch Cyclotron",
+   "institute": "Lawrence Berkeley National Laboratory",
+   "city": "Berkeley, California",
+   "country": "USA",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "88-Inch Cyclotron (p)",
+     "type": "K=140 sector-focused cyclotron",
+     "beams": "p",
+     "energyMinKeV": null,
+     "energyMaxKeV": 60000,
+     "energyNote": "keV; maximum 60 MeV on the facility page (55 MeV in a 2015 report), lower limit not given",
+     "currentNote": "10-20 puA"
+    },
+    {
+     "name": "88-Inch Cyclotron (d)",
+     "type": "K=140 sector-focused cyclotron",
+     "beams": "d",
+     "energyMinKeV": null,
+     "energyMaxKeV": 65000,
+     "energyNote": "keV; lower limit not given",
+     "currentNote": "10-20 puA"
+    },
+    {
+     "name": "88-Inch Cyclotron (3He)",
+     "type": "K=140 sector-focused cyclotron",
+     "beams": "3He",
+     "energyMinKeV": null,
+     "energyMaxKeV": 170000,
+     "energyNote": "keV total; lower limit not given",
+     "currentNote": "10-20 puA"
+    },
+    {
+     "name": "88-Inch Cyclotron (alpha)",
+     "type": "K=140 sector-focused cyclotron",
+     "beams": "4He",
+     "energyMinKeV": null,
+     "energyMaxKeV": 130000,
+     "energyNote": "keV total; lower limit not given",
+     "currentNote": "10-20 puA"
+    },
+    {
+     "name": "88-Inch Cyclotron, heavy ions",
+     "type": "K=140 sector-focused cyclotron, ECR sources",
+     "beams": "heavy ions to U",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "maximum energy depends on mass and charge",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "3He",
+    "4He"
+   ],
+   "instruments": [
+    "Berkeley Gas-filled Separator",
+    "BASE irradiation facility",
+    "VENUS ECR ion source"
+   ],
+   "background": "",
+   "strengths": "High-intensity light ions; heavy-element studies and nuclear data",
+   "access": "Beam request on the facility web site",
+   "url": "https://cyclotron.lbl.gov",
+   "sources": [
+    "https://cyclotron.lbl.gov",
+    "https://arxiv.org/pdf/1511.07772"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "lansce",
+   "name": "LANSCE (WNR and Lujan Center)",
+   "institute": "Los Alamos National Laboratory",
+   "city": "Los Alamos, New Mexico",
+   "country": "USA",
+   "kind": "neutron",
+   "machines": [
+    {
+     "name": "WNR Target 4",
+     "type": "800 MeV protons on bare tungsten, time of flight",
+     "beams": "neutrons",
+     "energyMinKeV": 100,
+     "energyMaxKeV": 600000,
+     "energyNote": "keV neutron energy; about 0.1 MeV to above 600 MeV",
+     "currentNote": "about 4 uA protons on target (2015 report)"
+    },
+    {
+     "name": "Lujan Center Target 1",
+     "type": "moderated spallation source, time of flight",
+     "beams": "neutrons",
+     "energyMinKeV": 2e-07,
+     "energyMaxKeV": 500,
+     "energyNote": "keV neutron energy; 0.2 meV to 500 keV",
+     "currentNote": ""
+    },
+    {
+     "name": "Target 2 (p)",
+     "type": "direct 800 MeV proton beam",
+     "beams": "p",
+     "energyMinKeV": 113000,
+     "energyMaxKeV": 800000,
+     "energyNote": "keV; 800 MeV standard, down to 113 MeV in justified cases",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "n",
+    "p"
+   ],
+   "instruments": [
+    "DANCE capture detector",
+    "DICER transmission instrument",
+    "LENZ charged-particle detector",
+    "SPIDER flight path"
+   ],
+   "background": "",
+   "strengths": "Neutron capture on small or radioactive samples (DANCE), transmission on radionuclides (DICER), neutron-induced charged particles with LENZ",
+   "access": "Beam time by proposal, open or proprietary",
+   "url": "https://www.lanl.gov/science-engineering/science-facilities/lansce/capabilities",
+   "sources": [
+    "https://www.lanl.gov/science-engineering/science-facilities/lansce/capabilities",
+    "https://www.lanl.gov/science-engineering/science-facilities/lansce/facilities/wnr",
+    "https://arxiv.org/pdf/1511.07772"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  },
+  {
+   "id": "kentucky-ukal",
+   "name": "University of Kentucky Accelerator Laboratory",
+   "institute": "University of Kentucky",
+   "city": "Lexington, Kentucky",
+   "country": "USA",
+   "kind": "neutron",
+   "machines": [
+    {
+     "name": "7 MV Van de Graaff",
+     "type": "model CN, single-ended, pulsed 1.875 MHz, about 1 ns",
+     "beams": "p, d, 3He, 4He",
+     "energyMinKeV": null,
+     "energyMaxKeV": 7000,
+     "energyNote": "keV; up to 7 MeV, lower limit not given",
+     "currentNote": "about 50 uA DC, 5 uA pulsed"
+    },
+    {
+     "name": "Neutrons from 3H(p,n)",
+     "type": "gas-cell source",
+     "beams": "neutrons",
+     "energyMinKeV": null,
+     "energyMaxKeV": 5500,
+     "energyNote": "keV neutron energy; below 5.5 MeV",
+     "currentNote": ""
+    },
+    {
+     "name": "Neutrons from 2H(d,n)",
+     "type": "gas-cell source",
+     "beams": "neutrons",
+     "energyMinKeV": 4000,
+     "energyMaxKeV": 9000,
+     "energyNote": "keV neutron energy",
+     "currentNote": ""
+    },
+    {
+     "name": "Neutrons from 3H(d,n)",
+     "type": "gas-cell source",
+     "beams": "neutrons",
+     "energyMinKeV": 18000,
+     "energyMaxKeV": 23000,
+     "energyNote": "keV neutron energy",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "3He",
+    "4He",
+    "n"
+   ],
+   "instruments": [
+    "neutron time of flight, up to 4 m",
+    "C6D6 and C6H6 neutron detectors",
+    "Compton-suppressed HPGe detectors"
+   ],
+   "background": "",
+   "strengths": "Nearly monoenergetic fast neutrons (spread below 100 keV); neutron scattering cross sections and lifetimes",
+   "access": "",
+   "url": "https://www.pa.uky.edu/accelerator/facilities.php",
+   "sources": [
+    "https://www.pa.uky.edu/accelerator/facilities.php",
+    "https://indico.phy.anl.gov/event/22/attachments/83/241/7_Ben_Crider.pdf",
+    "https://arxiv.org/pdf/1511.07772"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "url"
+   ]
+  },
+  {
+   "id": "cenpa",
+   "name": "CENPA Tandem",
+   "institute": "University of Washington",
+   "city": "Seattle, Washington",
+   "country": "USA",
+   "kind": "stable",
+   "machines": [
+    {
+     "name": "FN tandem, terminal ion source",
+     "type": "HVEC FN with ion source in the terminal",
+     "beams": "p, d, 3He, 4He",
+     "energyMinKeV": 100,
+     "energyMaxKeV": 7500,
+     "energyNote": "keV; 100 keV to 7.5 MeV",
+     "currentNote": "high intensity; value not given"
+    },
+    {
+     "name": "FN tandem, tandem mode",
+     "type": "HVEC FN Van de Graaff tandem",
+     "beams": "p, d and other ions such as Mg, Al, Si, P, S, Cl, Fe, Cu",
+     "energyMinKeV": null,
+     "energyMaxKeV": null,
+     "energyNote": "run with terminal voltage 8.8 MV; deuterons of 17.5 MeV used",
+     "currentNote": ""
+    }
+   ],
+   "projectiles": [
+    "p",
+    "d",
+    "3He",
+    "4He"
+   ],
+   "instruments": [
+    "ion source test and implantation deck (10-100 keV)"
+   ],
+   "background": "",
+   "strengths": "Intense light-ion beams from 100 keV upward for nuclear astrophysics; rare-isotope implanted targets such as 21Ne and 36Ar",
+   "access": "Outside users welcome; contact the laboratory for rates and availability",
+   "url": "https://www.npl.washington.edu/tandemvandegraaff",
+   "sources": [
+    "https://www.npl.washington.edu/tandemvandegraaff",
+    "https://arxiv.org/pdf/2405.02550"
+   ],
+   "verified": [
+    "name",
+    "institute",
+    "city",
+    "country",
+    "kind",
+    "machines",
+    "projectiles",
+    "instruments",
+    "strengths",
+    "access",
+    "url"
+   ]
+  }
+ ]
+}

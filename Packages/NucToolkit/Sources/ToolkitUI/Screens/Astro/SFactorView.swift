@@ -20,7 +20,6 @@ enum CrossSectionUnit: String, CaseIterable, Identifiable {
 
 struct SFactorView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var editingSetup = false
 
     private enum Direction: String, CaseIterable, Identifiable {
         case toSigma = "S → σ", toS = "σ → S"
@@ -40,19 +39,29 @@ struct SFactorView: View {
             if let r = workbench.reaction, let c = workbench.entranceChannel {
                 content(r, c)
             } else {
-                NoChargedChannelView(symbol: "function", editingSetup: $editingSetup)
+                NoChargedChannelView(symbol: "function")
             }
         }
         .navigationTitle("S-Factor ↔ σ")
         .inlineTitle()
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
         .onAppear {
             // Defaults once per visit; values the user typed (including S = 1 keV b) are never overwritten.
             guard !initialized else { return }
             initialized = true
-            energy = (workbench.reactionEnergyCM ?? 100).rounded(toPlaces: 3)
-            sValue = workbench.sFactorModel.s(at: energy)
+            followReaction()
         }
+        // An S factor belongs to its reaction: keeping it would combine it with the new Coulomb barrier.
+        .onChange(of: workbench.reaction?.plainLabel) { followReaction() }
+        // The energy follows the beam energy of the setup bar until another one is typed here.
+        .onChange(of: workbench.reactionEnergyCM) { old, new in
+            guard let old, let new, energy == old.rounded(toPlaces: 3) else { return }
+            energy = new.rounded(toPlaces: 3)
+        }
+    }
+
+    private func followReaction() {
+        energy = (workbench.reactionEnergyCM ?? 100).rounded(toPlaces: 3)
+        sValue = workbench.sFactorModel.s(at: energy)
     }
 
     @ViewBuilder
@@ -70,7 +79,6 @@ struct SFactorView: View {
         ToolList {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
-                    ReactionHeader(reaction: r, edit: { editingSetup = true }, showsBeam: false)
                     HeroNumber(value: hero.0, unit: hero.1,
                                caption: direction == .toSigma ? "Bare cross section" : "Bare S factor")
                     HStack(spacing: 8) {
@@ -106,10 +114,7 @@ struct SFactorView: View {
                 } else {
                     LabeledContent("Cross section") {
                         HStack(spacing: 6) {
-                            TextField("σ", value: $sigmaValue, format: .number.precision(.significantDigits(1...7)).grouping(.never))
-                                .multilineTextAlignment(.trailing)
-                                .monospacedDigit()
-                                .decimalKeyboard()
+                            ScientificTextField(title: "σ", value: $sigmaValue)
                             Picker("Unit", selection: $sigmaUnit) {
                                 ForEach(CrossSectionUnit.allCases) { Text($0.rawValue).tag($0) }
                             }
@@ -122,6 +127,7 @@ struct SFactorView: View {
             } header: {
                 Text("Input")
             }
+            .sideColumn()
 
             Section {
                 NumberField(title: "Screening U_e", value: $workbench.screeningPotential, unit: "eV", range: 0...1e5)
@@ -131,6 +137,7 @@ struct SFactorView: View {
             } footer: { Group {
                 Text("A laboratory cross section is the bare one × f (Assenbaum, Langanke & Rolfs 1987). U_e is typically 0.1–1 keV for light targets; the adiabatic limit is the difference in electron binding energies of the atoms. U_e is stored per reaction and also used by the yield estimate: set it to 0 when S(E) is a measured (already screened) table.")
             }.wrappingFooter() }
+            .sideColumn()
 
             Section {
                 ValueRow(label: "S factor (bare)", value: Fmt.significant(sBare), unit: "keV b")
@@ -149,7 +156,7 @@ struct SFactorView: View {
 
             Section {
                 SigmaChart(channel: c, model: workbench.sFactorModel, energy: e, screening: ue)
-                    .frame(height: 240)
+                    .plotHeight(240)
                     .padding(.vertical, 8)
             } header: {
                 Text("σ(E) from the rate model")

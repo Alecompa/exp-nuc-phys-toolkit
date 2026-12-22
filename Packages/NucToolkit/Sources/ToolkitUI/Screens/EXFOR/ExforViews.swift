@@ -266,6 +266,7 @@ struct ExforChannelView<Header: View>: View {
             } footer: { Group {
                 Text("Tables in EXFOR come as σ or S, at laboratory or c.m. energies; they are converted with the entrance channel (S = σ E exp(2πη), non-relativistic). Measured data include electron screening.")
             }.wrappingFooter() }
+            .sideColumn()
 
             Section {
                 ForEach(shown) { d in
@@ -298,7 +299,8 @@ struct ExforChannelView<Header: View>: View {
             }.wrappingFooter() }
         }
         .groupedList()
-        .navigationTitle(title)
+        // The setup bar already names the reaction.
+        .navigationTitle(isSetupReaction ? "EXFOR" : title)
         .inlineTitle()
         .toolbar {
             ToolbarItem(placement: .trailingBar) {
@@ -561,10 +563,10 @@ struct ExforChart: View {
             if marks.isEmpty && curve.isEmpty {
                 ContentUnavailableView("No points to show", systemImage: "chart.dots.scatter",
                                        description: Text("Tables appear here as they download."))
-                    .frame(height: height)
+                    .plotHeight(height)
             } else {
                 chart(marks: marks, xDomain: xDomain, yDomain: yDomain, full: full)
-                    .frame(height: height)
+                    .plotHeight(height)
                 if band != nil || !curve.isEmpty {
                     HStack(spacing: 14) {
                         if let band {
@@ -811,7 +813,8 @@ struct ExforDatasetView: View {
                 }
             }
 
-            if isSetupReaction, entrance != nil, table.points.count >= 2 {
+            // Upper limits are no S(E): the rate screen could not tell them from measured values.
+            if isSetupReaction, entrance != nil, table.isUsableAsSFactor {
                 Section {
                     Button {
                         useInRate()
@@ -891,11 +894,12 @@ struct ExforDatasetView: View {
 
 struct ExforToolView: View {
     @Environment(Workbench.self) private var workbench
-    @State private var editingSetup = false
     @State private var datasets: [ExforDataset]?
     /// The reaction the tables are filed under: the setup, or its normal-kinematics form for an inverse-kinematics setup.
     @State private var filed: Reaction?
     @State private var others: [ExforChannelGroup] = []
+    /// The reaction `datasets` belongs to; set only when a load has finished, so a cancelled one is repeated.
+    @State private var loadedFor: Reaction?
 
     var body: some View {
         Group {
@@ -908,14 +912,13 @@ struct ExforToolView: View {
                         ExforChannelView(title: f.label, target: f.target,
                                          entrance: ChargedChannel.entrance(f).isCharged ? ChargedChannel.entrance(f) : nil,
                                          datasets: datasets, isSetupReaction: true) {
-                            Section {
-                                ReactionHeader(reaction: r, edit: { editingSetup = true }, showsBeam: false)
-                                    .padding(.vertical, 6)
-                            } footer: { Group {
-                                if f != r {
-                                    Text("EXFOR files these data as \(f.label): laboratory energies are \(f.projectile.reactionLabel) energies. Compare in the c.m. frame.")
+                            if f != r {
+                                Section {
+                                    Label("EXFOR files these data as \(f.label): laboratory energies are \(f.projectile.reactionLabel) energies. Compare in the c.m. frame.",
+                                          systemImage: "arrow.left.arrow.right")
+                                        .font(.footnote).foregroundStyle(.secondary)
                                 }
-                            }.wrappingFooter() }
+                            }
                         }
                         .id(r)
                     }
@@ -923,18 +926,15 @@ struct ExforToolView: View {
                     ProgressView("Reading the EXFOR index…")
                 }
             } else {
-                ContentUnavailableView {
-                    Label("No reaction set up", systemImage: "chart.dots.scatter")
-                } actions: {
-                    Button("Edit Setup") { editingSetup = true }.buttonStyle(.glassProminent)
-                }
+                SetupUnavailable(title: "No reaction set up", symbol: "chart.dots.scatter",
+                                 message: workbench.reactionError?.localizedDescription ?? "Enter a reaction to see its data.")
             }
         }
         .navigationTitle("EXFOR")
         .inlineTitle()
-        .sheet(isPresented: $editingSetup) { ReactionSetupSheet() }
         .task(id: workbench.reaction) {
-            guard let r = workbench.reaction else { return }
+            // The task runs again when a pushed page is closed; the channel view then keeps its state.
+            guard let r = workbench.reaction, loadedFor != r else { return }
             datasets = nil
             let index = await exforIndex()
             let (found, under) = await Task.detached(priority: .userInitiated) { () -> ([ExforDataset], Reaction?) in
@@ -952,14 +952,12 @@ struct ExforToolView: View {
             guard !Task.isCancelled else { return }
             filed = under
             datasets = found
+            loadedFor = r
         }
     }
 
     private func noData(_ r: Reaction) -> some View {
         ToolList {
-            Section {
-                ReactionHeader(reaction: r, edit: { editingSetup = true }, showsBeam: false).padding(.vertical, 6)
-            }
             Section {
                 ContentUnavailableView("No EXFOR tables for \(r.label)", systemImage: "chart.dots.scatter",
                                        description: Text("EXFOR has no cross-section table for this channel in the bundled index."))

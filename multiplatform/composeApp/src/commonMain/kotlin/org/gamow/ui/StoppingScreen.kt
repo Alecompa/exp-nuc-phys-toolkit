@@ -30,7 +30,7 @@ fun StoppingScreen(wb: Workbench, onEdit: () -> Unit) {
     var tUnit by remember { mutableStateOf(ThicknessUnit.MICROGRAM_CM2) }
     val tilt = wb.run.tilt
     val target = material ?: return Message("Choose a target material.")
-    if (picking) MaterialPickerDialog(onDismiss = { picking = false }) { t, key -> wb.run.setMaterial(t, key); picking = false }
+    if (picking) MaterialPickerDialog(onDismiss = { picking = false }) { t, key -> wb.run.setMaterial(t, key, tUnit); picking = false }
 
     val calc = remember(ion, target) { StoppingCalculator(ion, target) }
     val e = wb.beamEnergy

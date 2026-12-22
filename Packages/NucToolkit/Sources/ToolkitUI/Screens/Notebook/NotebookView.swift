@@ -174,10 +174,9 @@ struct NotebookDetailView: View {
                               preview: SharePreview(entry.title, image: Image(systemName: "tablecells"))) {
                         Label("Export CSV", systemImage: "tablecells")
                     }
-                    if let pdf = pdfFile() {
-                        ShareLink(item: pdf, preview: SharePreview(entry.title, image: Image(systemName: "doc.richtext"))) {
-                            Label("Export PDF", systemImage: "doc.richtext")
-                        }
+                    ShareLink(item: PDFFile(name: entry.fileName, render: renderPDF),
+                              preview: SharePreview(entry.title, image: Image(systemName: "doc.richtext"))) {
+                        Label("Export PDF", systemImage: "doc.richtext")
                     }
                     Button("Copy as Text", systemImage: "doc.on.doc") { Pasteboard.copy(entry.text) }
                 } label: {
@@ -192,11 +191,10 @@ struct NotebookDetailView: View {
         }
     }
 
-    /// One A4 page rendered from the entry.
-    @MainActor private func pdfFile() -> PDFFile? {
+    /// Writes one A4 page with the entry to `url`; false when it cannot be drawn.
+    private func renderPDF(to url: URL) -> Bool {
         let renderer = ImageRenderer(content: NotebookPrintView(entry: entry).frame(width: 595))
         renderer.scale = displayScale
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(entry.fileName + ".pdf")
         var ok = false
         renderer.render { size, draw in
             var box = CGRect(x: 0, y: 0, width: 595, height: max(842, size.height))
@@ -208,7 +206,7 @@ struct NotebookDetailView: View {
             ctx.closePDF()
             ok = true
         }
-        return ok ? PDFFile(url: url) : nil
+        return ok
     }
 }
 
@@ -263,20 +261,34 @@ extension NotebookEntry {
     }
 }
 
-/// A CSV text shared as a file.
+/// A CSV text shared as a file. `text` is evaluated when the file is exported, not when the share button is drawn:
+/// screens are redrawn on every keystroke, and a full table can cost more than the rest of the screen.
 struct CSVFile: Transferable {
     let name: String
-    let text: String
+    let text: @MainActor @Sendable () -> String
+
+    init(name: String, text: @escaping @autoclosure @MainActor @Sendable () -> String) {
+        self.name = name
+        self.text = text
+    }
+
     static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .commaSeparatedText) { Data($0.text.utf8) }
+        DataRepresentation(exportedContentType: .commaSeparatedText) { file in Data(await file.text().utf8) }
             .suggestedFileName { "\($0.name).csv" }
     }
 }
 
-/// A rendered PDF on disk, shared as a file.
+/// One A4 page rendered from an entry, only when it is exported (drawing it for every redraw of the share menu
+/// made typing a note stutter).
 struct PDFFile: Transferable {
-    let url: URL
+    let name: String
+    let render: @MainActor @Sendable (URL) -> Bool
+
     static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .pdf) { SentTransferredFile($0.url) }
+        FileRepresentation(exportedContentType: .pdf) { file in
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(file.name + ".pdf")
+            guard await file.render(url) else { throw CocoaError(.fileWriteUnknown) }
+            return SentTransferredFile(url)
+        }
     }
 }

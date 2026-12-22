@@ -47,6 +47,7 @@ object ExperimentStore {
             "version" to 1, "reactionText" to wb.reactionText, "beamEnergy" to wb.beamEnergy,
             "residualExcitation" to wb.residualExcitation, "layerThickness" to wb.run.thickness, "layerAngle" to wb.run.tilt,
             "temperatureT9" to wb.t9, "screeningPotential" to p.screening, "isotopicAbundance" to p.abundance,
+            "sFactorIsPlaceholder" to p.placeholder,
             "beamCurrent" to wb.run.current, "chargeState" to wb.run.chargeState, "channelRadiusR0" to 1.25,
             "sFactorModel" to linkedMapOf("kind" to p.model.kind.name.lowercase(), "s0" to p.model.s0, "s1" to p.model.s1, "s2" to p.model.s2,
                 "table" to p.model.table.map { linkedMapOf("energy" to it.energy, "s" to it.s) }),
@@ -68,7 +69,14 @@ object ExperimentStore {
         d("layerAngle")?.let { wb.run.updateTilt(it) }
         d("beamCurrent")?.let { wb.run.updateCurrent(it) }
         d("chargeState")?.let { wb.run.updateCharge(it.toInt()) }
-        val p = wb.run.profile(r)
+        wb.run.update(restoredProfile(setup, wb.run.profile(r)))
+        return null
+    }
+
+    /** The per-reaction inputs of a snapshot; what it lacks is taken from `p`. */
+    @Suppress("UNCHECKED_CAST")
+    fun restoredProfile(setup: Map<String, Any?>, p: RunState.Profile): RunState.Profile {
+        fun d(k: String) = (setup[k] as? Double)
         val m = setup["sFactorModel"] as? Map<String, Any?>
         val model = m?.let {
             SFactorModel(if ((it["kind"] as? String) == "table") SFactorModel.Kind.TABLE else SFactorModel.Kind.POLYNOMIAL,
@@ -77,9 +85,8 @@ object ExperimentStore {
         }
         val res = (setup["resonances"] as? List<Map<String, Any?>>)?.mapNotNull { x ->
             (x["energy"] as? Double)?.let { e -> (x["strength"] as? Double)?.let { NarrowResonance(e, it) } } }
-        wb.run.update(p.copy(model = model ?: p.model, resonances = res ?: p.resonances, screening = d("screeningPotential") ?: p.screening,
-            abundance = d("isotopicAbundance") ?: p.abundance, placeholder = if (model != null) false else p.placeholder))
-        return null
+        return p.copy(model = model ?: p.model, resonances = res ?: p.resonances, screening = d("screeningPotential") ?: p.screening,
+            abundance = d("isotopicAbundance") ?: p.abundance, placeholder = if (model != null) setup["sFactorIsPlaceholder"] as? Boolean ?: false else p.placeholder)
     }
 
     fun toJson(e: Experiment): String = json(linkedMapOf("id" to e.id, "name" to e.name, "created" to e.created, "setup" to e.setup,

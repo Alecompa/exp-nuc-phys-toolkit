@@ -308,7 +308,6 @@ class StoppingCalculator(val ion: StoppingIon, val target: StoppingTarget, priva
         }
 
         val eStop = energy * 0.01
-        val h = path / steps.toDouble()
         val v0 = (max(sigmaIn, 0.0) * 1000).pow(2.0)
         var x = 0.0
         var e = energy
@@ -319,14 +318,15 @@ class StoppingCalculator(val ion: StoppingIon, val target: StoppingTarget, priva
         var stopped = false
         val profile = ArrayList<EnergyLoss.Point>(steps + 1)
         profile.add(EnergyLoss.Point(0.0, e, max(sigmaIn, 0.0)))
-        for (step in 0 until steps) {
+        /** One Runge–Kutta step over `h` Å; false when the ions stop in it (the state is then left unchanged). */
+        fun advance(h: Double): Boolean {
             val k1 = deriv(e, v, vb)
             val k2 = deriv(max(e + h / 2 * k1.first, eStop / 2), v + h / 2 * k1.second, vb + h / 2 * k1.third)
             val k3 = deriv(max(e + h / 2 * k2.first, eStop / 2), v + h / 2 * k2.second, vb + h / 2 * k2.third)
             val k4 = deriv(max(e + h * k3.first, eStop / 2), v + h * k3.second, vb + h * k3.third)
             val de = h / 6 * (k1.first + 2 * k2.first + 2 * k3.first + k4.first)
             val eNew = e + de
-            if (eNew <= eStop) { stopped = true; break }
+            if (eNew <= eStop) return false
             val mid = stop(max(e + de / 2, eStop / 2))
             lossE += -de * mid.electronic / mid.total
             lossN += -de * mid.nuclear / mid.total
@@ -335,6 +335,16 @@ class StoppingCalculator(val ion: StoppingIon, val target: StoppingTarget, priva
             e = eNew
             x += h
             profile.add(EnergyLoss.Point(x, e, sqrt(v) / 1000))
+            return true
+        }
+        for (step in 0 until steps) if (!stopped) stopped = !advance(path / steps.toDouble())
+        if (stopped) {
+            // The steps followed the layer's thickness, not the range: a layer much thicker than the range is lost in a few
+            // of them, or in the first. Integrate again with steps of 0.2 % of the initial energy.
+            x = 0.0; e = energy; v = v0; vb = v0; lossE = 0.0; lossN = 0.0
+            stopped = false
+            while (profile.size > 1) profile.removeAt(profile.size - 1)
+            while (!stopped && x < path) stopped = !advance(min(path - x, 0.002 * energy / (stop(e).total / 1000)))
         }
         // Path-averaged energy (trapezoidal).
         var meanE = profile[0].energy

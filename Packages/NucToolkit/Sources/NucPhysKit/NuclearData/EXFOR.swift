@@ -417,7 +417,7 @@ public struct ExforTable: Hashable, Sendable, Codable {
             }
             guard !columns.isEmpty else { continue }
             let f = line.split(whereSeparator: { $0 == " " || $0 == "\t" })
-            guard f.count >= 4, let e = Double(f[0]) else { continue }
+            guard f.count >= 4, let e = Double(f[0]), e.isFinite else { continue }
             guard let y = Double(f[2]), y.isFinite else { missing += 1; continue }
             let de = Double(f[1]).flatMap { $0.isFinite && $0 > 0 ? $0 * eUncScale : nil }
             let dy = Double(f[3]).flatMap { $0.isFinite && $0 > 0 ? $0 * yUncScale : nil }
@@ -528,20 +528,25 @@ public actor ExforClient {
     }
 
     /// raw.githubusercontent.com URL of a table at the pinned commit.
-    public nonisolated static func url(for d: ExforDataset, commit: String) -> URL {
-        let path = d.path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(["+", "?", "#"])) ?? d.path
+    public nonisolated static func url(for d: ExforDataset, commit: String) -> URL { url(path: d.path, commit: commit) }
+
+    /// raw.githubusercontent.com URL of a file of the repository at `commit`.
+    public nonisolated static func url(path raw: String, commit: String) -> URL {
+        let path = raw.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(["+", "?", "#"])) ?? raw
         return URL(string: "https://raw.githubusercontent.com/IAEA-NDS/exfortables_py/\(commit)/\(path)")!
     }
 
-    private func cacheURL(_ d: ExforDataset) -> URL { cacheDirectory.appendingPathComponent(d.path) }
+    private func cacheURL(_ path: String) -> URL { cacheDirectory.appendingPathComponent(path) }
 
     /// The table's text from the cache, if downloaded before.
-    public func cachedText(_ d: ExforDataset) -> String? {
+    public func cachedText(_ d: ExforDataset) -> String? { cachedText(path: d.path) }
+
+    public func cachedText(path d: String) -> String? {
         (try? Data(contentsOf: cacheURL(d))).map { String(decoding: $0, as: UTF8.self) }
     }
 
     public func isCached(_ d: ExforDataset) -> Bool {
-        FileManager.default.fileExists(atPath: cacheURL(d).path)
+        FileManager.default.fileExists(atPath: cacheURL(d.path).path)
     }
 
     /// Downloads in progress, keyed by path, shared by all callers.
@@ -552,17 +557,20 @@ public actor ExforClient {
     /// The download runs in its own task, so cancelling the caller (SwiftUI cancels a view's `.task` when the
     /// view disappears or its id changes) does not abort it: the table still reaches the cache, and a caller that
     /// asks again while it runs waits for the same download instead of starting a second one.
-    public func text(_ d: ExforDataset) async throws -> String {
-        if let t = cachedText(d) { return t }
-        if let running = inFlight[d.path] { return try await running.value }
+    public func text(_ d: ExforDataset) async throws -> String { try await text(path: d.path) }
+
+    /// The text of any file of the repository, by its path.
+    public func text(path d: String) async throws -> String {
+        if let t = cachedText(path: d) { return t }
+        if let running = inFlight[d] { return try await running.value }
         let task = Task { try await self.download(d) }
-        inFlight[d.path] = task
-        defer { inFlight[d.path] = nil }
+        inFlight[d] = task
+        defer { inFlight[d] = nil }
         return try await task.value
     }
 
-    private func download(_ d: ExforDataset) async throws -> String {
-        var req = URLRequest(url: Self.url(for: d, commit: commit))
+    private func download(_ d: String) async throws -> String {
+        var req = URLRequest(url: Self.url(path: d, commit: commit))
         req.setValue("Gamow-toolkit/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
         req.timeoutInterval = 20
         let data: Data, response: URLResponse
